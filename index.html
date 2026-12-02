@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Programma Immacolata (5–8 Dicembre) – Montepulciano, Arezzo & Val d'Orcia</title>
-  <!-- Tailwind CSS -->
+  <title>Programma Immacolata (5–8 Dicembre) – Montepulciano, Arezzo, Val d'Orcia e Lago Trasimeno</title>
+
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Playfair Display & Inter -->
+
+  <!-- Google Fonts: Playfair Display (elegante per titoli) & Inter (altissima leggibilità su mobile) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
 
+  <!-- Configurazione Palette Natalizia Toscana -->
   <script>
     tailwind.config = {
       theme: {
@@ -34,14 +37,20 @@
   </script>
 
   <style>
+    /* Stili di base per leggibilità e scrolling fluido */
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: #FAF7F2;
       color: #1F2937;
       font-family: 'Inter', sans-serif;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Hide scrollbar for horizontal tab bar on mobile */
+    /* Nasconde la scrollbar nella barra tab orizzontale su smartphone */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -50,61 +59,82 @@
       scrollbar-width: none;
     }
 
-    /* Gentle Snowfall Canvas */
+    /* Canvas per effetto neve delicata in sovrimpressione */
     #snow-canvas {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 40;
+      z-index: 45;
       transition: opacity 0.4s ease;
     }
 
-    /* Smooth accordion transitions */
-    .accordion-content {
-      transition: max-height 0.35s ease, opacity 0.3s ease;
+    /* Stile per gli elementi completati nella checklist */
+    .checklist-item.completed {
+      background-color: #EDF7F1;
+      border-color: #95D5B2;
     }
-
-    /* Completed checklist item styling */
-    .stop-card.completed {
-      background-color: #F4F9F6;
-      border-color: #B7E4C7;
-    }
-    .stop-card.completed .stop-title {
+    .checklist-item.completed .checklist-label {
       text-decoration: line-through;
       color: #4B5563;
     }
 
-    /* Print / Save PDF styles */
+    /* Animazione morbida del pannello attivo */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .tab-panel:not(.hidden) {
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+
+    /* =====================================================================
+       OTTIMIZZAZIONE STAMPA / ESPORTAZIONE PDF A COLORI
+       Espande automaticamente tutte le giornate e gli accordion
+       ===================================================================== */
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       #snow-canvas,
-      #top-action-bar,
+      #top-utility-bar,
       #tabs-nav,
-      #progress-container,
       .no-print {
         display: none !important;
       }
       body {
-        background: #FFFFFF !important;
-        color: #111827 !important;
+        background-color: #FAF7F2 !important;
+        padding-bottom: 0 !important;
       }
       .tab-panel {
         display: block !important;
+        animation: none !important;
         page-break-before: always;
+        break-before: page;
+        margin-top: 0 !important;
+        padding-top: 12px !important;
       }
       .tab-panel:first-of-type {
         page-break-before: auto;
+        break-before: auto;
       }
       .accordion-body {
         display: block !important;
-        max-height: none !important;
-        opacity: 1 !important;
       }
-      .card-shadow {
-        box-shadow: none !important;
-        border: 1px solid #E5E7EB !important;
+      .restaurant-card {
+        display: flex !important;
+        break-inside: avoid;
+      }
+      .avoid-break {
+        break-inside: avoid;
       }
       a {
         text-decoration: none !important;
@@ -112,31 +142,39 @@
     }
   </style>
 </head>
-<body class="bg-cream min-h-screen pb-16 relative">
-  <!-- Animated Snowfall Layer -->
+
+<body class="bg-cream min-h-screen pb-16 relative selection:bg-gold-bright/40 selection:text-pine">
+
+  <!-- Livello Neve Animata (disattivabile dal pulsante in alto) -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- Floating Top Utility Bar -->
-  <div id="top-action-bar" class="bg-pine text-white py-2 px-3 sm:px-6 flex items-center justify-between gap-2 text-xs sm:text-sm sticky top-0 z-50 shadow-md">
-    <div class="flex items-center gap-2 font-medium truncate">
-      <span class="text-gold-bright text-base">🎄</span>
-      <span class="truncate font-serif tracking-wide">Immacolata 5–8 Dicembre</span>
+  <!-- =======================================================================
+       BARRA SUPERIORE FISSA (Neve ON/OFF + Stampa / PDF)
+       ======================================================================= -->
+  <div id="top-utility-bar" class="bg-pine text-white py-2.5 px-3 sm:px-6 flex items-center justify-between gap-2 text-xs sm:text-sm sticky top-0 z-50 shadow-md">
+    <div class="flex items-center gap-2 font-medium min-w-0">
+      <span class="text-gold-bright text-base shrink-0">🎄</span>
+      <span class="truncate font-serif tracking-wide text-sm sm:text-base">Immacolata 5–8 Dicembre</span>
     </div>
+
     <div class="flex items-center gap-2 shrink-0">
+      <!-- Toggle Neve -->
       <button
         id="snow-toggle-btn"
         type="button"
         onclick="toggleSnow()"
-        class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-1.5 rounded-full font-medium"
-        title="Attiva o disattiva la neve"
+        class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-1.5 rounded-full font-semibold"
+        aria-label="Attiva o disattiva la neve animata"
       >
         <span id="snow-icon">❄️</span>
-        <span id="snow-label" class="hidden sm:inline">Neve: ON</span>
+        <span id="snow-label">Neve: ON</span>
       </button>
+
+      <!-- Stampa / Salva PDF -->
       <button
         type="button"
-        onclick="printGuide()"
-        class="flex items-center gap-1.5 bg-gold-bright text-pine hover:bg-gold active:scale-95 transition px-3 py-1.5 rounded-full font-semibold shadow-sm"
+        onclick="printFullGuide()"
+        class="flex items-center gap-1.5 bg-gold-bright text-pine hover:bg-gold active:scale-95 transition px-3.5 py-1.5 rounded-full font-bold shadow-sm"
       >
         <span>🖨️</span>
         <span>Stampa / PDF</span>
@@ -144,320 +182,381 @@
     </div>
   </div>
 
-  <!-- HERO HEADER WITH CUSTOM TUSCAN CHRISTMAS SVG -->
-  <header class="relative overflow-hidden bg-pine text-white">
+  <!-- =======================================================================
+       HERO PRINCIPALE CON ILLUSTRAZIONE SVG TOSCANA AL TRAMONTO
+       ======================================================================= -->
+  <header class="relative overflow-hidden bg-pine text-white shadow-lg">
     <div class="max-w-4xl mx-auto relative">
-      <!-- Panoramic Tuscan Christmas Sunset SVG -->
-      <svg viewBox="0 0 900 320" class="w-full h-56 sm:h-72 object-cover block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paesaggio natalizio toscano al tramonto con colline, cipressi e luci di Natale">
+      <!-- SVG 1: Colline toscane al tramonto, cipressi, borgo illuminato e luci di Natale -->
+      <svg viewBox="0 0 900 320" class="w-full h-60 sm:h-76 object-cover block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Paesaggio natalizio toscano al tramonto con colline, cipressi, borgo illuminato e luci di Natale">
         <defs>
           <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#112A20" />
-            <stop offset="45%" stop-color="#264653" />
-            <stop offset="78%" stop-color="#9B2226" />
+            <stop offset="0%" stop-color="#10251C" />
+            <stop offset="42%" stop-color="#22443A" />
+            <stop offset="76%" stop-color="#9B2226" />
             <stop offset="100%" stop-color="#E9C46A" />
           </linearGradient>
-          <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+          <radialGradient id="sunsetAura" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.95" />
+            <stop offset="55%" stop-color="#E9C46A" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#E9C46A" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="tuscanHillMid" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#2D6A4F" />
             <stop offset="100%" stop-color="#1B4332" />
           </linearGradient>
-          <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="tuscanHillFront" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#1B4332" />
-            <stop offset="100%" stop-color="#0E241B" />
+            <stop offset="100%" stop-color="#0D231A" />
           </linearGradient>
-          <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#FFF3B0" stop-opacity="0.95" />
-            <stop offset="55%" stop-color="#E9C46A" stop-opacity="0.45" />
-            <stop offset="100%" stop-color="#E9C46A" stop-opacity="0" />
-          </radialGradient>
         </defs>
 
-        <!-- Sky -->
+        <!-- Cielo al tramonto -->
         <rect width="900" height="320" fill="url(#heroSky)" />
 
-        <!-- Sunset Glow & Crescent Moon -->
-        <circle cx="450" cy="215" r="115" fill="url(#sunGlow)" />
-        <path d="M770 52 A22 22 0 1 0 792 84 A17 17 0 1 1 770 52 Z" fill="#FFF3B0" opacity="0.92" />
+        <!-- Bagliore del sole tramontato e luna crescente -->
+        <circle cx="450" cy="215" r="125" fill="url(#sunsetAura)" />
+        <path d="M778 48 A22 22 0 1 0 800 80 A17 17 0 1 1 778 48 Z" fill="#FFF3B0" opacity="0.95" />
 
-        <!-- Stars -->
-        <g fill="#FFF3B0" opacity="0.85">
-          <circle cx="95" cy="48" r="2" />
-          <circle cx="170" cy="78" r="1.5" />
-          <circle cx="245" cy="36" r="2.2" />
-          <circle cx="340" cy="62" r="1.5" />
-          <circle cx="465" cy="40" r="2.5" />
-          <circle cx="560" cy="68" r="1.8" />
-          <circle cx="655" cy="38" r="2" />
-          <circle cx="710" cy="95" r="1.5" />
-          <circle cx="835" cy="62" r="2" />
+        <!-- Stelle dorate -->
+        <g fill="#FFF3B0" opacity="0.88">
+          <circle cx="85" cy="46" r="2.2" /><circle cx="165" cy="74" r="1.6" />
+          <circle cx="240" cy="36" r="2.4" /><circle cx="335" cy="64" r="1.6" />
+          <circle cx="470" cy="38" r="2.5" /><circle cx="565" cy="70" r="1.8" />
+          <circle cx="660" cy="40" r="2.2" /><circle cx="715" cy="94" r="1.5" />
+          <circle cx="842" cy="60" r="2" />
         </g>
 
-        <!-- Festive String Lights across the top -->
-        <path d="M0 18 Q225 65 450 28 T900 22" fill="none" stroke="#D4A373" stroke-width="2" opacity="0.8" />
+        <!-- Filo di luci di Natale in alto -->
+        <path d="M0 18 Q225 66 450 28 T900 20" fill="none" stroke="#D4A373" stroke-width="2" opacity="0.85" />
         <g>
           <circle cx="65" cy="33" r="4.5" fill="#E9C46A" />
-          <circle cx="145" cy="46" r="4.5" fill="#FF6B6B" />
-          <circle cx="225" cy="48" r="4.5" fill="#FFF3B0" />
-          <circle cx="315" cy="42" r="4.5" fill="#52B788" />
-          <circle cx="405" cy="32" r="4.5" fill="#E9C46A" />
-          <circle cx="505" cy="22" r="4.5" fill="#FF6B6B" />
-          <circle cx="605" cy="18" r="4.5" fill="#FFF3B0" />
-          <circle cx="710" cy="19" r="4.5" fill="#52B788" />
-          <circle cx="815" cy="21" r="4.5" fill="#E9C46A" />
+          <circle cx="150" cy="46" r="4.5" fill="#FF6B6B" />
+          <circle cx="235" cy="48" r="4.5" fill="#FFF3B0" />
+          <circle cx="325" cy="41" r="4.5" fill="#74C69D" />
+          <circle cx="415" cy="31" r="4.5" fill="#E9C46A" />
+          <circle cx="515" cy="21" r="4.5" fill="#FF6B6B" />
+          <circle cx="615" cy="17" r="4.5" fill="#FFF3B0" />
+          <circle cx="720" cy="18" r="4.5" fill="#74C69D" />
+          <circle cx="820" cy="20" r="4.5" fill="#E9C46A" />
         </g>
 
-        <!-- Distant Tuscan Hills -->
-        <path d="M0 230 Q180 155 370 215 T740 190 T900 215 L900 320 L0 320 Z" fill="#40594E" opacity="0.7" />
-        <!-- Mid Hill with Hilltop Village Silhouette -->
-        <path d="M0 245 Q240 185 480 230 T900 210 L900 320 L0 320 Z" fill="url(#hillBack)" />
+        <!-- Colline lontane -->
+        <path d="M0 232 Q190 155 385 215 T750 188 T900 212 L900 320 L0 320 Z" fill="#3C584D" opacity="0.72" />
+        <!-- Collina centrale -->
+        <path d="M0 246 Q250 182 480 228 T900 208 L900 320 L0 320 Z" fill="url(#tuscanHillMid)" />
 
-        <!-- Hilltop Village (Montepulciano / Val d'Orcia silhouette) -->
-        <g transform="translate(380, 152)" fill="#182B22">
-          <rect x="0" y="34" width="22" height="22" rx="1" />
-          <polygon points="0,34 11,24 22,34" />
-          <rect x="24" y="22" width="28" height="34" rx="1" />
-          <rect x="54" y="6" width="16" height="50" />
-          <polygon points="52,6 62,-4 72,6" />
-          <rect x="72" y="26" width="32" height="30" />
-          <polygon points="72,26 88,16 104,26" />
-          <rect x="106" y="34" width="24" height="22" />
-          <!-- Warm glowing windows -->
+        <!-- Borgo toscano illuminato sulla collina -->
+        <g transform="translate(375, 146)" fill="#162920">
+          <rect x="0" y="36" width="24" height="24" rx="1" />
+          <polygon points="0,36 12,24 24,36" />
+          <rect x="26" y="22" width="30" height="38" rx="1" />
+          <rect x="58" y="4" width="18" height="56" />
+          <polygon points="56,4 67,-8 78,4" />
+          <rect x="78" y="26" width="34" height="34" />
+          <polygon points="78,26 95,15 112,26" />
+          <rect x="114" y="34" width="26" height="26" />
+          <!-- Finestre calde accese -->
           <g fill="#E9C46A">
-            <rect x="6" y="40" width="4" height="5" />
-            <rect x="30" y="30" width="4" height="6" />
-            <rect x="40" y="30" width="4" height="6" />
-            <rect x="60" y="16" width="4" height="7" />
-            <rect x="80" y="34" width="5" height="5" />
-            <rect x="92" y="34" width="5" height="5" />
-            <rect x="114" y="40" width="4" height="5" />
+            <rect x="7" y="42" width="4" height="5" />
+            <rect x="33" y="30" width="4.5" height="6" />
+            <rect x="44" y="30" width="4.5" height="6" />
+            <rect x="65" y="14" width="4.5" height="8" />
+            <rect x="86" y="34" width="5" height="6" />
+            <rect x="98" y="34" width="5" height="6" />
+            <rect x="122" y="42" width="4.5" height="5" />
           </g>
         </g>
 
-        <!-- Foreground Rolling Hill -->
-        <path d="M0 268 Q260 225 530 272 T900 250 L900 320 L0 320 Z" fill="url(#hillFront)" />
+        <!-- Collina in primo piano -->
+        <path d="M0 268 Q265 224 530 270 T900 248 L900 320 L0 320 Z" fill="url(#tuscanHillFront)" />
 
-        <!-- Iconic Tuscan Cypresses -->
-        <g fill="#0D261C">
-          <!-- Left cluster -->
-          <ellipse cx="108" cy="222" rx="7" ry="34" />
-          <ellipse cx="128" cy="230" rx="6" ry="27" />
-          <ellipse cx="145" cy="226" rx="7" ry="30" />
-          <!-- Right cluster -->
-          <ellipse cx="755" cy="218" rx="7" ry="35" />
-          <ellipse cx="778" cy="226" rx="6" ry="28" />
-          <ellipse cx="798" cy="214" rx="8" ry="38" />
-          <ellipse cx="822" cy="228" rx="6" ry="26" />
+        <!-- Cipressi toscani -->
+        <g fill="#0A1E15">
+          <ellipse cx="95" cy="222" rx="7.5" ry="35" />
+          <ellipse cx="116" cy="230" rx="6.5" ry="28" />
+          <ellipse cx="135" cy="224" rx="7" ry="31" />
+          <ellipse cx="755" cy="218" rx="7.5" ry="36" />
+          <ellipse cx="778" cy="226" rx="6.5" ry="28" />
+          <ellipse cx="798" cy="212" rx="8" ry="39" />
+          <ellipse cx="822" cy="228" rx="6.5" ry="26" />
         </g>
 
-        <!-- Winding Road -->
-        <path d="M445 258 Q400 275 465 292 T425 320" fill="none" stroke="#D4A373" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+        <!-- Stradina sinuosa tra le colline -->
+        <path d="M446 256 Q396 276 465 294 T424 320" fill="none" stroke="#D4A373" stroke-width="5" stroke-linecap="round" opacity="0.58" />
       </svg>
 
-      <!-- Hero Text Overlay -->
+      <!-- Testo sovrapposto all'Hero -->
       <div class="absolute inset-0 bg-gradient-to-t from-pine via-pine/45 to-transparent flex flex-col justify-end p-5 sm:p-8">
-        <span class="inline-flex items-center gap-1.5 w-fit bg-burgundy text-white text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-2 shadow">
-          ✨ Guida di Viaggio Interattiva
+        <span class="inline-flex items-center gap-1.5 w-fit bg-burgundy text-white text-xs sm:text-sm font-bold uppercase tracking-wider px-3.5 py-1 rounded-full mb-2 shadow">
+          ✨ Guida di Viaggio • Ponte dell'Immacolata
         </span>
         <h1 class="font-serif text-2xl sm:text-4xl font-bold leading-tight text-white drop-shadow">
-          Programma Immacolata
+          Programma Immacolata (5–8 Dicembre)
         </h1>
-        <p class="text-gold-bright font-medium text-sm sm:text-base mt-1">
-          5–8 Dicembre • Montepulciano, Arezzo, Val d'Orcia &amp; Lago Trasimeno
+        <p class="text-gold-bright font-semibold text-sm sm:text-base mt-1.5 drop-shadow-sm">
+          Montepulciano, Arezzo, Val d'Orcia e Lago Trasimeno
         </p>
       </div>
     </div>
   </header>
 
-  <!-- PROGRESS BAR CONTAINER -->
-  <section id="progress-container" class="max-w-4xl mx-auto px-4 mt-4">
-    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-      <div class="flex-1">
-        <div class="flex items-center justify-between text-sm mb-1.5">
-          <span class="font-semibold text-pine flex items-center gap-1.5">
-            <span>✅</span> Avanzamento del viaggio
-          </span>
-          <span id="progress-text" class="font-bold text-burgundy">Tappe completate: 0 / 0</span>
-        </div>
-        <div class="w-full bg-cream rounded-full h-3 overflow-hidden border border-gold/25">
-          <div id="progress-bar" class="bg-gradient-to-r from-pine via-pine-light to-gold h-full rounded-full transition-all duration-500" style="width: 0%"></div>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <button
-          id="reset-trigger-btn"
-          type="button"
-          onclick="showResetConfirm()"
-          class="text-xs text-gray-500 hover:text-burgundy underline transition px-2 py-1"
-        >
-          Azzera spunte
-        </button>
-        <div id="reset-confirm-box" class="hidden items-center gap-1.5 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full text-xs">
-          <span class="text-burgundy font-medium">Azzerare?</span>
-          <button type="button" onclick="confirmResetProgress()" class="bg-burgundy text-white px-2 py-0.5 rounded-full font-semibold">Sì</button>
-          <button type="button" onclick="hideResetConfirm()" class="bg-white text-gray-600 border border-gray-300 px-2 py-0.5 rounded-full">No</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- STICKY NAVIGATION TABS -->
-  <nav id="tabs-nav" class="sticky top-[44px] sm:top-[48px] z-30 bg-cream/95 backdrop-blur border-b border-gold/30 mt-4 shadow-sm">
-    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <button type="button" data-tab="info" onclick="switchTab('info')" class="tab-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-1.5">
-        🏠 Info &amp; Hotel
+  <!-- =======================================================================
+       BARRA DI NAVIGAZIONE STICKY A SCHEDE (TABS)
+       ======================================================================= -->
+  <nav id="tabs-nav" class="sticky top-[46px] sm:top-[50px] z-30 bg-cream/95 backdrop-blur-md border-b border-gold/35 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist" aria-label="Giornate e sezioni del viaggio">
+      <button type="button" role="tab" data-tab="info" onclick="switchTab('info')" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-1.5">
+        <span>🏠</span> Info &amp; Hotel
       </button>
-      <button type="button" data-tab="sab5" onclick="switchTab('sab5')" class="tab-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-1.5">
-        🎄 Sab 5 <span class="hidden sm:inline font-normal opacity-80">Montepulciano</span>
+      <button type="button" role="tab" data-tab="sab5" onclick="switchTab('sab5')" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-1.5">
+        <span>🎄</span> Sab 5
       </button>
-      <button type="button" data-tab="dom6" onclick="switchTab('dom6')" class="tab-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-1.5">
-        🍫 Dom 6 <span class="hidden sm:inline font-normal opacity-80">Arezzo</span>
+      <button type="button" role="tab" data-tab="dom6" onclick="switchTab('dom6')" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-1.5">
+        <span>🍫</span> Dom 6
       </button>
-      <button type="button" data-tab="lun7" onclick="switchTab('lun7')" class="tab-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-1.5">
-        🧀 Lun 7 <span class="hidden sm:inline font-normal opacity-80">Val d'Orcia</span>
+      <button type="button" role="tab" data-tab="lun7" onclick="switchTab('lun7')" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-1.5">
+        <span>🧀</span> Lun 7
       </button>
-      <button type="button" data-tab="mar8" onclick="switchTab('mar8')" class="tab-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-1.5">
-        🌊 Mar 8 <span class="hidden sm:inline font-normal opacity-80">Lago &amp; Rientro</span>
+      <button type="button" role="tab" data-tab="mar8" onclick="switchTab('mar8')" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-1.5">
+        <span>🌊</span> Mar 8
       </button>
-      <button type="button" data-tab="ristoranti" onclick="switchTab('ristoranti')" class="tab-btn shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition flex items-center gap-1.5">
-        🍽️ Ristoranti
+      <button type="button" role="tab" data-tab="ristoranti" onclick="switchTab('ristoranti')" class="tab-btn shrink-0 px-4 py-2.5 rounded-full text-sm sm:text-base font-semibold transition flex items-center gap-1.5">
+        <span>🍽️</span> Ristoranti
       </button>
     </div>
   </nav>
 
-  <!-- MAIN CONTENT AREA -->
+  <!-- =======================================================================
+       CONTENUTO PRINCIPALE (6 SCHEDE)
+       ======================================================================= -->
   <main class="max-w-4xl mx-auto px-4 mt-6 space-y-6">
 
-    <!-- ========================================================= -->
-    <!-- TAB 1: INFO & HOTEL                                       -->
-    <!-- ========================================================= -->
+    <!-- =====================================================================
+         SCHEDA 1: INFO & HOTEL
+         ===================================================================== -->
     <section id="tab-info" class="tab-panel space-y-6">
-      <!-- Hotel Card -->
-      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md card-shadow border border-gold/30">
-        <div class="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <span class="inline-block bg-pine/10 text-pine text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
-              🏨 Base del soggiorno
+
+      <!-- BOX PROMEMORIA AD ALTISSIMA VISIBILITÀ: CANTINA ERCOLANI 15:50 -->
+      <div class="avoid-break bg-gradient-to-br from-burgundy via-burgundy-dark to-[#5E1114] text-white rounded-3xl p-5 sm:p-6 shadow-xl border-2 border-gold-bright relative overflow-hidden">
+        <!-- Piccolo bagliore decorativo -->
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-gold-bright/15 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative space-y-3">
+          <span class="inline-flex items-center gap-1.5 bg-gold-bright text-burgundy-dark text-xs sm:text-sm font-extrabold uppercase tracking-wide px-3.5 py-1.5 rounded-full shadow">
+            ⏰ APPUNTAMENTO PRENOTATO • SABATO 5 ORE 15:50 PUNTUALI
+          </span>
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
+            🍷 Cantina Ercolani – Tour Città Sotterranea + Degustazione Gratuita
+          </h2>
+          <p class="text-sm sm:text-base text-cream/95 leading-relaxed">
+            Già prenotato per <strong>sabato 5 dicembre alle 15:50</strong> a Montepulciano. Avviarsi lungo il corso verso le <strong>15:30 / 15:35</strong> per arrivare in perfetto orario.
+          </p>
+          <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onclick="switchTab('sab5')"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-gold-bright hover:bg-gold active:scale-95 text-pine font-bold px-5 py-3 rounded-2xl text-sm sm:text-base shadow transition"
+            >
+              <span>📅</span> Vai alla scheda Sab 5
+            </button>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Cantina+Ercolani+Citta+Sotterranea+Montepulciano"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-cream active:scale-95 text-burgundy-dark font-bold px-5 py-3 rounded-2xl text-sm sm:text-base shadow transition"
+            >
+              <span>📍</span> Apri su Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD HOTEL: NUOVO ETRURIA RESORT + EVIDENZA PARCHEGGIO -->
+      <div class="avoid-break bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-gold/35 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="space-y-1">
+            <span class="inline-block bg-pine/10 text-pine text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+              🏨 Il Vostro Hotel
             </span>
-            <h2 class="font-serif text-2xl font-bold text-pine">Nuovo Etruria Resort</h2>
-            <p class="text-gray-600 mt-1 text-sm sm:text-base">Via San Martino, Montepulciano (SI)</p>
-            <p class="text-xs sm:text-sm text-pine-light font-medium mt-2">
-              ✨ Colazione inclusa • A 3 min di auto o 15 min a piedi dal centro storico
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-pine pt-1">
+              Nuovo Etruria Resort
+            </h2>
+            <p class="text-gray-700 text-base font-medium">
+              Via San Martino, Montepulciano • <span class="text-pine-light font-semibold">Colazione inclusa</span>
             </p>
           </div>
           <a
             href="https://www.google.com/maps/search/?api=1&query=Nuovo+Etruria+Resort+Via+San+Martino+Montepulciano"
             target="_blank"
             rel="noopener noreferrer"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-semibold px-5 py-3 rounded-2xl shadow transition text-sm sm:text-base"
+            class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3.5 rounded-2xl shadow transition text-sm sm:text-base"
           >
             <span>📍</span> Apri Hotel su Google Maps
           </a>
         </div>
+
+        <!-- Evidenza verde parcheggio hotel -->
+        <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 bg-pine text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full">
+            🅿️ Parcheggio dell'hotel disponibile e vicinissimo al centro!
+          </span>
+          <p class="text-sm sm:text-base text-emerald-950 leading-relaxed pt-1">
+            A Montepulciano potete lasciare direttamente la macchina nel <strong>parcheggio dell'hotel (vicinissimo al centro storico)</strong>, senza stress per la ZTL né bisogno di cercare parcheggio in giro.
+          </p>
+        </div>
       </div>
 
-      <!-- 4-Day Quick Overview -->
-      <div>
+      <!-- RIEPILOGO RAPIDO DELLE 4 GIORNATE -->
+      <div class="no-print">
         <h3 class="font-serif text-xl sm:text-2xl font-bold text-pine mb-3 flex items-center gap-2">
-          <span>🗺️</span> Riepilogo delle 4 Giornate
+          <span>🗺️</span> Le 4 Giornate del Viaggio
         </h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Card Sab 5 -->
-          <button type="button" onclick="switchTab('sab5')" class="text-left bg-white hover:border-burgundy border border-gold/30 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button type="button" onclick="switchTab('sab5')" class="text-left bg-white hover:border-burgundy border border-gold/35 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
+            <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy/10 px-2.5 py-0.5 rounded-full">Sabato 5 Dicembre</span>
-              <span class="text-pine group-hover:translate-x-1 transition">→</span>
+              <span class="text-pine font-bold group-hover:translate-x-1 transition">→</span>
             </div>
-            <h4 class="font-serif text-lg font-bold text-pine mt-1">🎄 Mercatini di Montepulciano</h4>
-            <p class="text-sm text-gray-600 mt-1">Arrivo da Catignano, 70 casette fino alla Fortezza, Area Food riscaldata e Città Sotterranea gratis.</p>
+            <h4 class="font-serif text-lg font-bold text-pine mt-2">🎄 Mercatini di Montepulciano</h4>
+            <p class="text-sm text-gray-700 mt-1">Arrivo e parcheggio in hotel, Area Food, 70 casette e <strong class="text-burgundy">ore 15:50 Cantina Ercolani (prenotato)</strong>.</p>
           </button>
 
-          <!-- Card Dom 6 -->
-          <button type="button" onclick="switchTab('dom6')" class="text-left bg-white hover:border-burgundy border border-gold/30 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-1">
+          <button type="button" onclick="switchTab('dom6')" class="text-left bg-white hover:border-burgundy border border-gold/35 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
+            <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy/10 px-2.5 py-0.5 rounded-full">Domenica 6 Dicembre</span>
-              <span class="text-pine group-hover:translate-x-1 transition">→</span>
+              <span class="text-pine font-bold group-hover:translate-x-1 transition">→</span>
             </div>
-            <h4 class="font-serif text-lg font-bold text-pine mt-1">🍫 Arezzo Città del Natale</h4>
-            <p class="text-sm text-gray-600 mt-1">Villaggio Tirolese in Piazza Grande, Eurochocolate al Prato (per papà!) e luci dalle 17:00.</p>
+            <h4 class="font-serif text-lg font-bold text-pine mt-2">🍫 Arezzo Città del Natale</h4>
+            <p class="text-sm text-gray-700 mt-1">Villaggio Tirolese in Piazza Grande, Eurochocolate al Prato (per papà!) e luci dalle 17:00.</p>
           </button>
 
-          <!-- Card Lun 7 -->
-          <button type="button" onclick="switchTab('lun7')" class="text-left bg-white hover:border-burgundy border border-gold/30 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-1">
+          <button type="button" onclick="switchTab('lun7')" class="text-left bg-white hover:border-burgundy border border-gold/35 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
+            <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy/10 px-2.5 py-0.5 rounded-full">Lunedì 7 Dicembre (Ponte)</span>
-              <span class="text-pine group-hover:translate-x-1 transition">→</span>
+              <span class="text-pine font-bold group-hover:translate-x-1 transition">→</span>
             </div>
-            <h4 class="font-serif text-lg font-bold text-pine mt-1">🧀 Borghi della Val d'Orcia</h4>
-            <p class="text-sm text-gray-600 mt-1">Pienza, pranzo da Caseificio Cugusi, Festa dell'Olio &amp; Palazzo delle Fiabe a San Quirico, tramonto a Bagno Vignoni.</p>
+            <h4 class="font-serif text-lg font-bold text-pine mt-2">🧀 Borghi della Val d'Orcia</h4>
+            <p class="text-sm text-gray-700 mt-1">Pienza, Caseificio Cugusi, Festa dell'Olio &amp; Palazzo delle Fiabe a San Quirico, tramonto a Bagno Vignoni.</p>
           </button>
 
-          <!-- Card Mar 8 -->
-          <button type="button" onclick="switchTab('mar8')" class="text-left bg-white hover:border-burgundy border border-gold/30 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
-            <div class="flex items-center justify-between mb-1">
+          <button type="button" onclick="switchTab('mar8')" class="text-left bg-white hover:border-burgundy border border-gold/35 rounded-2xl p-4 shadow-sm hover:shadow-md transition group">
+            <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase tracking-wider text-burgundy bg-burgundy/10 px-2.5 py-0.5 rounded-full">Martedì 8 Dicembre</span>
-              <span class="text-pine group-hover:translate-x-1 transition">→</span>
+              <span class="text-pine font-bold group-hover:translate-x-1 transition">→</span>
             </div>
-            <h4 class="font-serif text-lg font-bold text-pine mt-1">🌊 Lago Trasimeno &amp; Rientro</h4>
-            <p class="text-sm text-gray-600 mt-1">Tappa a Castiglione del Lago per Luci sul Trasimeno, street food vista lago e rientro a Catignano.</p>
+            <h4 class="font-serif text-lg font-bold text-pine mt-2">🌊 Lago Trasimeno &amp; Rientro</h4>
+            <p class="text-sm text-gray-700 mt-1">Tappa a Castiglione del Lago per Luci sul Trasimeno, pranzo sul lago e rientro a Catignano.</p>
           </button>
         </div>
       </div>
 
-      <!-- Quick Tips Box -->
-      <div class="bg-gradient-to-br from-pine to-pine-light text-white rounded-3xl p-5 sm:p-6 shadow-md">
-        <h3 class="font-serif text-xl font-bold text-gold-bright mb-3 flex items-center gap-2">
-          <span>💡</span> Promemoria utili per il viaggio
-        </h3>
-        <ul class="space-y-2.5 text-sm sm:text-base text-white/95">
-          <li class="flex items-start gap-2.5">
-            <span class="shrink-0">✅</span>
-            <span><strong>Checklist salvata:</strong> potete spuntare ogni tappa man mano che la visitate, il telefono la ricorderà automaticamente.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="shrink-0">📞</span>
-            <span><strong>Prenotazioni cene:</strong> nel ponte dell'Immacolata conviene chiamare in anticipo per le trattorie di Montepulciano e per l'Agania ad Arezzo.</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <span class="shrink-0">🧣</span>
-            <span><strong>Abbigliamento:</strong> la sera in Toscana fa freddo e tira vento; scarpe comode per i sanpietrini, sciarpa e giacca calda!</span>
-          </li>
-        </ul>
+      <!-- CHECKLIST INTERATTIVA CON SALVATAGGIO AUTOMATICO IN LOCALSTORAGE -->
+      <div class="avoid-break bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-gold/35 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-serif text-xl sm:text-2xl font-bold text-pine flex items-center gap-2">
+              <span>✅</span> Checklist Pre-Partenza &amp; Promemoria
+            </h3>
+            <p class="text-xs sm:text-sm text-gray-600 mt-0.5">Tocca ogni voce per spuntarla: il telefono salva automaticamente i tuoi progressi.</p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <span id="checklist-counter" class="bg-pine/10 text-pine font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+              0 / 5 completati
+            </span>
+          </div>
+        </div>
+
+        <!-- Barra di avanzamento -->
+        <div class="w-full bg-cream rounded-full h-3 overflow-hidden border border-gold/30">
+          <div id="checklist-progress-bar" class="bg-gradient-to-r from-pine via-pine-light to-gold-bright h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <!-- Le 5 voci della checklist -->
+        <div class="space-y-2.5">
+          <label class="checklist-item flex items-start gap-3.5 p-3.5 rounded-2xl border border-gold/30 bg-cream/50 hover:bg-cream cursor-pointer transition" data-check-id="check-cene">
+            <input type="checkbox" class="check-input mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleChecklistItem('check-cene', this.checked)" />
+            <span class="checklist-label text-sm sm:text-base text-gray-800 leading-snug">
+              <strong>Prenotare le cene</strong> (Sabato 5 a Montepulciano, Lunedì 7 a Montepulciano, e Domenica 6 ad Arezzo se si resta a cena)
+            </span>
+          </label>
+
+          <label class="checklist-item flex items-start gap-3.5 p-3.5 rounded-2xl border-2 border-burgundy/40 bg-red-50/60 hover:bg-red-50 cursor-pointer transition" data-check-id="check-ercolani">
+            <input type="checkbox" class="check-input mt-1 w-5 h-5 accent-burgundy rounded cursor-pointer shrink-0" onchange="toggleChecklistItem('check-ercolani', this.checked)" />
+            <span class="checklist-label text-sm sm:text-base text-burgundy-dark font-semibold leading-snug">
+              ⏰ Tenere a mente l'appuntamento prenotato da <strong>Cantina Ercolani (Sabato 5 ore 15:50 puntuali)</strong>
+            </span>
+          </label>
+
+          <label class="checklist-item flex items-start gap-3.5 p-3.5 rounded-2xl border border-gold/30 bg-cream/50 hover:bg-cream cursor-pointer transition" data-check-id="check-abbigliamento">
+            <input type="checkbox" class="check-input mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleChecklistItem('check-abbigliamento', this.checked)" />
+            <span class="checklist-label text-sm sm:text-base text-gray-800 leading-snug">
+              <strong>Scarpe comode con suola antiscivolo</strong> (tanti sanpietrini), giacca pesante e sciarpa
+            </span>
+          </label>
+
+          <label class="checklist-item flex items-start gap-3.5 p-3.5 rounded-2xl border border-gold/30 bg-cream/50 hover:bg-cream cursor-pointer transition" data-check-id="check-parcheggi-soldi">
+            <input type="checkbox" class="check-input mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleChecklistItem('check-parcheggi-soldi', this.checked)" />
+            <span class="checklist-label text-sm sm:text-base text-gray-800 leading-snug">
+              <strong>Carta o contanti</strong> a portata di mano per i parcheggi ad Arezzo
+            </span>
+          </label>
+
+          <label class="checklist-item flex items-start gap-3.5 p-3.5 rounded-2xl border border-gold/30 bg-cream/50 hover:bg-cream cursor-pointer transition" data-check-id="check-navigatore">
+            <input type="checkbox" class="check-input mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleChecklistItem('check-navigatore', this.checked)" />
+            <span class="checklist-label text-sm sm:text-base text-gray-800 leading-snug">
+              <strong>Impostare sempre il parcheggio sul navigatore ad Arezzo</strong> (mai il centro per la ZTL)
+            </span>
+          </label>
+        </div>
+
+        <!-- Pulsante reset sicuro senza confirm() -->
+        <div class="pt-1 flex justify-end no-print">
+          <button id="reset-trigger-btn" type="button" onclick="showResetConfirm()" class="text-xs sm:text-sm text-gray-500 hover:text-burgundy underline transition">
+            Azzera spunte
+          </button>
+          <div id="reset-confirm-box" class="hidden items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-full text-xs sm:text-sm">
+            <span class="text-burgundy font-semibold">Azzerare tutte le spunte?</span>
+            <button type="button" onclick="confirmResetChecklist()" class="bg-burgundy text-white px-3 py-0.5 rounded-full font-bold">Sì</button>
+            <button type="button" onclick="hideResetConfirm()" class="bg-white text-gray-700 border border-gray-300 px-3 py-0.5 rounded-full">No</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 2: SABATO 5 DICEMBRE – MONTEPULCIANO                  -->
-    <!-- ========================================================= -->
+    <!-- =====================================================================
+         SCHEDA 2: SAB 5 – MERCATINI DI MONTEPULCIANO
+         ===================================================================== -->
     <section id="tab-sab5" class="tab-panel hidden space-y-5">
-      <!-- Panoramic SVG Banner: Montepulciano -->
-      <div class="rounded-3xl overflow-hidden shadow-md bg-pine relative">
+
+      <!-- SVG 2: Banner Montepulciano, casette dei mercatini e Fortezza Medicea -->
+      <div class="avoid-break rounded-3xl overflow-hidden shadow-md bg-pine relative">
         <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Casette di legno dei mercatini di Natale sotto la Fortezza Medicea di Montepulciano">
           <defs>
             <linearGradient id="monteSky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#142920" />
-              <stop offset="60%" stop-color="#264653" />
+              <stop offset="0%" stop-color="#132920" />
+              <stop offset="58%" stop-color="#254840" />
               <stop offset="100%" stop-color="#9B2226" />
             </linearGradient>
           </defs>
           <rect width="900" height="240" fill="url(#monteSky)" />
-          <!-- Stars -->
-          <g fill="#FFF3B0" opacity="0.8">
-            <circle cx="80" cy="40" r="2" /><circle cx="190" cy="30" r="1.5" /><circle cx="310" cy="52" r="2" />
-            <circle cx="630" cy="35" r="2.2" /><circle cx="760" cy="50" r="1.8" /><circle cx="840" cy="28" r="2" />
+          <!-- Stelle -->
+          <g fill="#FFF3B0" opacity="0.85">
+            <circle cx="80" cy="38" r="2" /><circle cx="185" cy="28" r="1.6" />
+            <circle cx="305" cy="48" r="2.1" /><circle cx="625" cy="34" r="2.2" />
+            <circle cx="755" cy="46" r="1.8" /><circle cx="845" cy="26" r="2" />
           </g>
-          <!-- Fortezza Medicea Illuminated Silhouette -->
-          <g transform="translate(260, 48)">
-            <rect x="40" y="38" width="300" height="90" fill="#5C3A21" />
-            <!-- Crenellations -->
+          <!-- Fortezza Medicea illuminata -->
+          <g transform="translate(260, 46)">
+            <rect x="40" y="38" width="300" height="92" fill="#5C3A21" />
             <g fill="#5C3A21">
               <rect x="40" y="26" width="18" height="14" /><rect x="70" y="26" width="18" height="14" />
               <rect x="100" y="26" width="18" height="14" /><rect x="130" y="26" width="18" height="14" />
               <rect x="232" y="26" width="18" height="14" /><rect x="262" y="26" width="18" height="14" />
               <rect x="292" y="26" width="18" height="14" /><rect x="322" y="26" width="18" height="14" />
             </g>
-            <!-- Central Tower -->
-            <rect x="155" y="0" width="70" height="128" fill="#6F4528" />
+            <rect x="155" y="0" width="70" height="130" fill="#6F4528" />
             <polygon points="148,0 190,-18 232,0" fill="#9B2226" />
-            <!-- Warm Arched Windows -->
+            <!-- Finestre illuminate -->
             <g fill="#E9C46A">
               <path d="M178 38 A12 12 0 0 1 202 38 L202 62 L178 62 Z" />
               <rect x="75" y="60" width="14" height="22" rx="7" />
@@ -465,214 +564,224 @@
               <rect x="255" y="60" width="14" height="22" rx="7" />
               <rect x="295" y="60" width="14" height="22" rx="7" />
             </g>
-            <!-- Golden Fairy Lights on Fortress -->
+            <!-- Catena luminosa sulla fortezza -->
             <path d="M40 42 Q115 62 190 42 T340 42" fill="none" stroke="#FFF3B0" stroke-width="2" stroke-dasharray="4 6" />
           </g>
-          <!-- Ground Piazza -->
+          <!-- Piazza -->
           <rect x="0" y="168" width="900" height="72" fill="#1B4332" />
-          <!-- Wooden Christmas Market Stalls -->
-          <g transform="translate(80, 132)">
-            <!-- Stall 1 -->
-            <rect x="0" y="22" width="110" height="58" rx="3" fill="#8B5A2B" stroke="#5C3A21" stroke-width="2" />
-            <polygon points="-10,24 55,-6 120,24" fill="#9B2226" />
-            <rect x="14" y="34" width="82" height="24" rx="2" fill="#FFF3B0" />
-            <circle cx="15" cy="24" r="3" fill="#E9C46A" /><circle cx="40" cy="24" r="3" fill="#FFF" />
-            <circle cx="65" cy="24" r="3" fill="#E9C46A" /><circle cx="95" cy="24" r="3" fill="#FFF" />
+          <!-- Casette di legno dei mercatini -->
+          <g transform="translate(75, 132)">
+            <rect x="0" y="22" width="112" height="58" rx="3" fill="#8B5A2B" stroke="#5C3A21" stroke-width="2" />
+            <polygon points="-10,24 56,-6 122,24" fill="#9B2226" />
+            <rect x="14" y="34" width="84" height="24" rx="2" fill="#FFF3B0" />
+            <circle cx="15" cy="24" r="3" fill="#E9C46A" /><circle cx="56" cy="24" r="3" fill="#FFF" /><circle cx="98" cy="24" r="3" fill="#E9C46A" />
           </g>
-          <g transform="translate(260, 140)">
-            <!-- Stall 2 -->
-            <rect x="0" y="22" width="120" height="58" rx="3" fill="#9C6644" stroke="#5C3A21" stroke-width="2" />
-            <polygon points="-10,24 60,-6 130,24" fill="#1B4332" />
-            <rect x="16" y="34" width="88" height="24" rx="2" fill="#E9C46A" />
-            <circle cx="18" cy="24" r="3" fill="#FFF3B0" /><circle cx="60" cy="24" r="3" fill="#FF6B6B" /><circle cx="102" cy="24" r="3" fill="#FFF3B0" />
+          <g transform="translate(250, 140)">
+            <rect x="0" y="22" width="122" height="58" rx="3" fill="#9C6644" stroke="#5C3A21" stroke-width="2" />
+            <polygon points="-10,24 61,-6 132,24" fill="#1B4332" />
+            <rect x="16" y="34" width="90" height="24" rx="2" fill="#E9C46A" />
+            <circle cx="20" cy="24" r="3" fill="#FFF3B0" /><circle cx="61" cy="24" r="3" fill="#FF6B6B" /><circle cx="102" cy="24" r="3" fill="#FFF3B0" />
           </g>
-          <g transform="translate(520, 140)">
-            <!-- Stall 3 -->
-            <rect x="0" y="22" width="120" height="58" rx="3" fill="#8B5A2B" stroke="#5C3A21" stroke-width="2" />
-            <polygon points="-10,24 60,-6 130,24" fill="#9B2226" />
-            <rect x="16" y="34" width="88" height="24" rx="2" fill="#FFF3B0" />
-            <circle cx="20" cy="24" r="3" fill="#E9C46A" /><circle cx="60" cy="24" r="3" fill="#FFF" /><circle cx="100" cy="24" r="3" fill="#E9C46A" />
+          <g transform="translate(525, 140)">
+            <rect x="0" y="22" width="122" height="58" rx="3" fill="#8B5A2B" stroke="#5C3A21" stroke-width="2" />
+            <polygon points="-10,24 61,-6 132,24" fill="#9B2226" />
+            <rect x="16" y="34" width="90" height="24" rx="2" fill="#FFF3B0" />
+            <circle cx="20" cy="24" r="3" fill="#E9C46A" /><circle cx="61" cy="24" r="3" fill="#FFF" /><circle cx="102" cy="24" r="3" fill="#E9C46A" />
           </g>
-          <g transform="translate(710, 132)">
-            <!-- Stall 4 -->
-            <rect x="0" y="22" width="110" height="58" rx="3" fill="#9C6644" stroke="#5C3A21" stroke-width="2" />
-            <polygon points="-10,24 55,-6 120,24" fill="#1B4332" />
-            <rect x="14" y="34" width="82" height="24" rx="2" fill="#E9C46A" />
+          <g transform="translate(712, 132)">
+            <rect x="0" y="22" width="112" height="58" rx="3" fill="#9C6644" stroke="#5C3A21" stroke-width="2" />
+            <polygon points="-10,24 56,-6 122,24" fill="#1B4332" />
+            <rect x="14" y="34" width="84" height="24" rx="2" fill="#E9C46A" />
           </g>
-          <!-- Christmas Tree in center -->
-          <g transform="translate(448, 128)">
+          <!-- Albero di Natale centrale -->
+          <g transform="translate(450, 126)">
             <polygon points="0,0 -26,38 26,38" fill="#2D6A4F" />
             <polygon points="0,20 -34,62 34,62" fill="#1B4332" />
-            <polygon points="0,42 -42,84 42,84" fill="#143628" />
+            <polygon points="0,42 -42,86 42,86" fill="#123124" />
             <circle cx="0" cy="-2" r="5" fill="#E9C46A" />
-            <circle cx="-10" cy="30" r="3" fill="#FF6B6B" />
-            <circle cx="14" cy="48" r="3" fill="#E9C46A" />
-            <circle cx="-16" cy="66" r="3" fill="#FFF3B0" />
-            <circle cx="18" cy="72" r="3" fill="#FF6B6B" />
+            <circle cx="-10" cy="30" r="3.2" fill="#FF6B6B" />
+            <circle cx="14" cy="48" r="3.2" fill="#E9C46A" />
+            <circle cx="-16" cy="66" r="3.2" fill="#FFF3B0" />
+            <circle cx="18" cy="72" r="3.2" fill="#FF6B6B" />
           </g>
         </svg>
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-5">
-          <span class="text-gold-bright text-xs font-bold uppercase tracking-widest">Giorno 1 • Sabato 5 Dicembre</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-5">
+          <span class="text-gold-bright text-xs sm:text-sm font-bold uppercase tracking-widest">Giorno 1 • Sabato 5 Dicembre</span>
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Mercatini di Montepulciano</h2>
         </div>
       </div>
 
-      <!-- Accordion: Attenzione ZTL & Parcheggi -->
-      <div class="bg-white rounded-2xl shadow-sm card-shadow border border-amber-200 overflow-hidden">
-        <button type="button" onclick="toggleAccordion('acc-ztl-sab5')" class="w-full px-5 py-4 flex items-center justify-between bg-amber-50/70 hover:bg-amber-50 transition text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">⚠️</span>
+      <!-- TAPPA ARRIVO -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35">
+        <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-3 py-1 rounded-full mb-2">🚗 Mattina • 08:30 – 12:00</span>
+        <h3 class="font-serif text-xl font-bold text-pine">Arrivo a Montepulciano e Sistemazione in Hotel</h3>
+        <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+          Partenza da Catignano intorno alle <strong>8:30</strong> (circa 3h15 / 3h30 di auto) e arrivo al <strong>Nuovo Etruria Resort</strong> verso le <strong>12:00</strong> per lasciare i bagagli e parcheggiare l'auto in hotel.
+        </p>
+      </div>
+
+      <!-- BOX LOGISTICA, PARCHEGGIO E ZTL (APERTO DI DEFAULT) -->
+      <div class="avoid-break bg-white rounded-2xl shadow-sm border border-emerald-200 overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-logistica-sab5')" class="w-full px-5 py-4 flex items-center justify-between bg-emerald-50/80 hover:bg-emerald-50 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🅿️</span>
             <div>
-              <h3 class="font-bold text-burgundy text-base sm:text-lg">Attenzione ZTL, Navetta &amp; Parcheggio</h3>
-              <p class="text-xs text-gray-600">Tocca per aprire le indicazioni logistiche di Montepulciano</p>
+              <h3 class="font-bold text-pine text-base sm:text-lg">Logistica, Parcheggio &amp; ZTL a Montepulciano</h3>
+              <p class="text-xs sm:text-sm text-gray-600">Parcheggio in hotel, navette gratuite e rientro serale</p>
             </div>
           </div>
-          <span id="icon-acc-ztl-sab5" class="text-burgundy font-bold text-xl transition-transform">▾</span>
+          <span id="icon-acc-logistica-sab5" class="text-pine font-bold text-xl transition-transform">▾</span>
         </button>
-        <div id="acc-ztl-sab5" class="accordion-body px-5 py-4 space-y-3 border-t border-amber-100">
-          <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-gray-800">
-            <strong class="text-burgundy">🚫 Attenzione ZTL:</strong> Non salite in auto verso il centro storico. Dal 5 all'8 dicembre ci sono le <strong>navette circolari GRATUITE</strong> ogni 30 minuti (orario <strong>10:00 – 19:00</strong>).
+
+        <div id="acc-logistica-sab5" class="accordion-body px-5 py-4 space-y-3.5 border-t border-emerald-100">
+          <!-- Parcheggio consigliato in evidenza -->
+          <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-1.5">
+            <span class="inline-block bg-pine text-white text-xs font-extrabold uppercase tracking-wide px-3 py-1 rounded-full">
+              🅿️ PARCHEGGIO CONSIGLIATO (IN EVIDENZA)
+            </span>
+            <h4 class="font-bold text-pine text-base sm:text-lg pt-1">Parcheggio dell'Hotel (Nuovo Etruria Resort)</h4>
+            <p class="text-sm sm:text-base text-emerald-950 leading-relaxed">
+              Si trova <strong>vicinissimo al centro storico</strong>! Potete lasciare direttamente lì la macchina per tutta la permanenza a Montepulciano, dimenticandovi traffico e ZTL.
+            </p>
           </div>
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-sm">
-              <span class="inline-block bg-emerald-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">PARCHEGGIO CONSIGLIATO</span>
-              <p class="font-bold text-pine text-base">Piazzale delle Grazie (gratuito)</p>
-              <p class="text-gray-600">Parcheggio comodo per prendere subito la navetta gratuita verso il centro.</p>
+
+          <!-- Avviso ZTL + Navette -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 text-sm sm:text-base text-gray-800">
+              <strong class="text-burgundy block mb-1">🚫 Attenzione ZTL</strong>
+              Non salite in auto verso il centro storico.
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-sm sm:text-base text-gray-800">
+              <strong class="text-amber-950 block mb-1">🚌 Navette circolari GRATUITE (5–8 dic)</strong>
+              Ogni 30 minuti dalle <strong>10:00 alle 19:00</strong>, comodissime per salire nella parte alta del borgo senza fatica.
+            </div>
+          </div>
+
+          <!-- Parcheggio alternativo -->
+          <div class="bg-cream/80 border border-gold/35 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base">
+              <span class="text-xs font-bold uppercase text-gray-500 block">Parcheggio alternativo per la navetta (solo se dovesse servire)</span>
+              <strong class="text-pine">Piazzale delle Grazie (gratuito)</strong>
             </div>
             <a href="https://www.google.com/maps/search/?api=1&query=Piazzale+delle+Grazie+Montepulciano" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
-        </div>
-      </div>
 
-      <!-- Checklist Stops Sabato 5 -->
-      <div class="space-y-3.5">
-        <!-- Stop 1 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="sab5-partenza">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('sab5-partenza', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">🚗 08:30 – 12:00</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Partenza da Catignano e Arrivo al Resort</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Partenza da Catignano intorno alle <strong>8:30</strong> (circa 3h15 / 3h30 di auto) e arrivo al <strong>Nuovo Etruria Resort</strong> verso le <strong>12:00</strong> per lasciare i bagagli.</p>
-            </div>
-          </label>
-        </div>
-
-        <!-- Stop 2 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="sab5-pranzo">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('sab5-pranzo', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-gold/25 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">🥪 Pranzo</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Area Food coperta e riscaldata</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Direttamente nell'<strong>Area Food coperta e riscaldata</strong> nel giardino accanto alla Fortezza (<strong>accesso gratuito</strong>), con panini caldi, dolci e street food toscano.</p>
-            </div>
-          </label>
-        </div>
-
-        <!-- Stop 3 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="sab5-mercatini">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('sab5-mercatini', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">🎄 10:30 – 19:30</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Mercatini di Natale &amp; Fortezza Medicea</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">70 casette di legno da Piazza Grande fino alla Fortezza Medicea (<strong>tutto gratuito all'esterno</strong>; il Castello di Babbo Natale dentro la Fortezza è a pagamento e pensato per bambini).</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Fortezza+Medicea+Montepulciano" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Fortezza su Google Maps
-                </a>
-              </div>
-            </div>
-          </label>
-        </div>
-
-        <!-- Stop 4 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="sab5-sotterranea">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('sab5-sotterranea', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">🏛️ GRATIS • fino alle 21:00</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Città Sotterranea – Cantina Ercolani</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Scendendo lungo il corso, entrate alla <strong>Cantina Ercolani</strong> (aperta fino alle 21:00). Ingresso gratuito per ammirare i cunicoli sotterranei e il museo.</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Cantina+Ercolani+Citta+Sotterranea+Montepulciano" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri su Google Maps
-                </a>
-              </div>
-            </div>
-          </label>
-        </div>
-
-        <!-- Evening Note -->
-        <div class="bg-pine/5 border border-pine/20 rounded-2xl p-4 text-sm sm:text-base text-pine flex items-start gap-3">
-          <span class="text-xl shrink-0">🌙</span>
-          <div>
-            <strong>In serata:</strong> Dopo le 19:00 la navetta finisce, ma dal centro all'hotel si scende a piedi in circa <strong>15 minuti tutti in discesa</strong>, senza dover riprendere la macchina.
+          <!-- Nota serale -->
+          <div class="bg-pine/5 border border-pine/20 rounded-xl p-3.5 text-sm sm:text-base text-pine flex items-start gap-2.5">
+            <span class="text-lg shrink-0">🌙</span>
+            <p><strong>In serata:</strong> dopo le 19:00 la navetta finisce, ma dal centro si torna comodamente a piedi al resort (e alla macchina) in circa <strong>15 minuti tutti in discesa</strong>!</p>
           </div>
         </div>
       </div>
 
-      <!-- Accordion: Dove cenare a Montepulciano -->
-      <div class="bg-white rounded-2xl shadow-sm card-shadow border border-gold/40 overflow-hidden">
-        <button type="button" onclick="toggleAccordion('acc-food-sab5')" class="w-full px-5 py-4 flex items-center justify-between bg-cream/70 hover:bg-cream transition text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">🍽️</span>
+      <!-- TAPPA PRANZO -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35">
+        <span class="inline-block bg-gold/30 text-pine text-xs font-bold px-3 py-1 rounded-full mb-2">🥪 Pranzo • Street Food</span>
+        <h3 class="font-serif text-xl font-bold text-pine">Area Food coperta e riscaldata</h3>
+        <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+          Direttamente nell'<strong>Area Food coperta e riscaldata</strong> nel giardino accanto alla Fortezza (<strong>accesso gratuito</strong>), con panini caldi, dolci e street food toscano.
+        </p>
+      </div>
+
+      <!-- TAPPA MERCATINI DI NATALE -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35 space-y-3">
+        <div>
+          <span class="inline-block bg-burgundy/10 text-burgundy text-xs font-bold px-3 py-1 rounded-full mb-2">🎄 10:30 – 19:30 • Ingresso Gratuito</span>
+          <h3 class="font-serif text-xl font-bold text-pine">Mercatini di Natale di Montepulciano</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            <strong>70 casette di legno</strong> da Piazza Grande fino alla Fortezza Medicea (tutto gratuito all'esterno; il Castello di Babbo Natale dentro la Fortezza è a pagamento e pensato per bambini).
+          </p>
+        </div>
+        <div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Fortezza+Medicea+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pine hover:bg-pine-light active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+            <span>📍</span> Apri Fortezza Medicea su Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- CARD AD ALTA EVIDENZA: CANTINA ERCOLANI ORE 15:50 PUNTUALI -->
+      <div class="avoid-break bg-gradient-to-br from-red-50 via-white to-amber-50 rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-burgundy border-l-[10px] space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-burgundy text-white text-xs sm:text-sm font-extrabold uppercase tracking-wide px-3.5 py-1.5 rounded-full shadow-sm">
+            ⏰ PRENOTATO • ORE 15:50 PUNTUALI
+          </span>
+          <span class="bg-gold-bright text-burgundy-dark text-xs font-extrabold uppercase px-3 py-1 rounded-full">
+            🍷 GRATUITO
+          </span>
+        </div>
+
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-burgundy-dark leading-snug">
+          Cantina Ercolani – Tour Città Sotterranea + Degustazione Gratuita
+        </h3>
+
+        <p class="text-sm sm:text-base text-gray-800 leading-relaxed">
+          <strong>Appuntamento fisso prenotato alle 15:50</strong> (tour guidato nella Città Sotterranea + degustazione gratuita compresa).
+        </p>
+
+        <div class="bg-amber-100/80 border border-amber-300 rounded-2xl p-3.5 text-sm sm:text-base text-amber-950 font-medium">
+          🚶‍♂️ <strong>Consiglio:</strong> avviatevi lungo il corso verso le <strong>15:30 / 15:35</strong> per arrivare con calma e in perfetto orario.
+        </div>
+
+        <div class="pt-1">
+          <a href="https://www.google.com/maps/search/?api=1&query=Cantina+Ercolani+Citta+Sotterranea+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3.5 rounded-2xl text-sm sm:text-base shadow transition">
+            <span>📍</span> Apri Cantina Ercolani su Google Maps
+          </a>
+        </div>
+      </div>
+
+      <!-- SEZIONE DOVE CENARE A MONTEPULCIANO (SABATO 5 E LUNEDÌ 7) -->
+      <div class="avoid-break bg-white rounded-2xl shadow-sm border border-gold/40 overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-cene-montepulciano')" class="w-full px-5 py-4 flex items-center justify-between bg-cream/80 hover:bg-cream transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🍽️</span>
             <div>
               <h3 class="font-bold text-pine text-base sm:text-lg">Dove cenare a Montepulciano</h3>
-              <p class="text-xs text-gray-600">Valido per Sabato 5 e Lunedì 7 (4 locali selezionati)</p>
+              <p class="text-xs sm:text-sm text-gray-600">Valido per Sabato 5 e Lunedì 7 (4 locali consigliati)</p>
             </div>
           </div>
-          <span id="icon-acc-food-sab5" class="text-pine font-bold text-xl transition-transform">▾</span>
+          <span id="icon-acc-cene-montepulciano" class="text-pine font-bold text-xl transition-transform">▾</span>
         </button>
-        <div id="acc-food-sab5" class="accordion-body px-5 py-4 space-y-3 border-t border-gold/20">
-          <!-- Restaurant 1 -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+
+        <div id="acc-cene-montepulciano" class="accordion-body px-5 py-4 space-y-3 border-t border-gold/25">
+          <!-- Locale 1 -->
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">La Bottega del Vino Food&amp;Drinks</h4>
-              <p class="text-sm text-gray-700">Taglieri ricchi e panini gourmet.</p>
+              <h4 class="font-bold text-pine text-base">La Bottega del Vino Food&amp;Drinks</h4>
+              <p class="text-sm text-gray-700 mt-0.5">Taglieri ricchi e panini gourmet.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=La+Bottega+del+Vino+Food+Drinks+Montepulciano" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=La+Bottega+del+Vino+Food+Drinks+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
-          <!-- Restaurant 2 -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Locale 2 -->
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">Baccano Hostarìa</h4>
-              <p class="text-sm text-gray-700">Aperto tutti i giorni con orario continuato (11:00–23:00), ottimo per pici e taglieri.</p>
+              <h4 class="font-bold text-pine text-base">Baccano Hostarìa</h4>
+              <p class="text-sm text-gray-700 mt-0.5">Aperto tutti i giorni con orario continuato (11:00–23:00), ottimo per pici e taglieri.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Baccano+Hostaria+Montepulciano" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Baccano+Hostaria+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
-          <!-- Restaurant 3 -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Locale 3 -->
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">Antica Trattoria Il Marzocco</h4>
-              <p class="text-sm text-gray-700">Trattoria storica familiare vicino alla Città Sotterranea, prezzi onesti.</p>
+              <h4 class="font-bold text-pine text-base">Antica Trattoria Il Marzocco</h4>
+              <p class="text-sm text-gray-700 mt-0.5">Trattoria storica familiare vicino alla Città Sotterranea, prezzi onesti.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Antica+Trattoria+Il+Marzocco+Montepulciano" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Antica+Trattoria+Il+Marzocco+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
-          <!-- Restaurant 4 -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <!-- Locale 4 -->
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">Trattoria di Cagnano</h4>
-              <p class="text-sm text-gray-700">Rustica ed economica, oltre ai primi toscani fa anche la pizza.</p>
+              <h4 class="font-bold text-pine text-base">Trattoria di Cagnano</h4>
+              <p class="text-sm text-gray-700 mt-0.5">Rustica ed economica, oltre ai primi toscani fa anche la pizza.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Trattoria+di+Cagnano+Montepulciano" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Trattoria+di+Cagnano+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
@@ -680,41 +789,41 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 3: DOMENICA 6 DICEMBRE – AREZZO                       -->
-    <!-- ========================================================= -->
+    <!-- =====================================================================
+         SCHEDA 3: DOM 6 – AREZZO
+         ===================================================================== -->
     <section id="tab-dom6" class="tab-panel hidden space-y-5">
-      <!-- Panoramic SVG Banner: Arezzo -->
-      <div class="rounded-3xl overflow-hidden shadow-md bg-pine relative">
-        <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Piazza Grande di Arezzo con proiezioni luminose, alberi di Natale e cioccolata calda Eurochocolate">
+
+      <!-- SVG 3: Banner Arezzo Piazza Grande, Villaggio Tirolese, luci e cioccolato Eurochocolate -->
+      <div class="avoid-break rounded-3xl overflow-hidden shadow-md bg-pine relative">
+        <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Piazza Grande di Arezzo con proiezioni luminose, Villaggio Tirolese e cioccolato Eurochocolate">
           <defs>
             <linearGradient id="arezzoSky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0F172A" />
-              <stop offset="55%" stop-color="#312E81" />
+              <stop offset="55%" stop-color="#2B2A63" />
               <stop offset="100%" stop-color="#78181B" />
             </linearGradient>
-            <radialGradient id="projGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#E9C46A" stop-opacity="0.85" />
-              <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.25" />
+            <radialGradient id="lightShowGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#E9C46A" stop-opacity="0.88" />
+              <stop offset="58%" stop-color="#F59E0B" stop-opacity="0.25" />
               <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
             </radialGradient>
           </defs>
           <rect width="900" height="240" fill="url(#arezzoSky)" />
 
-          <!-- Festive Light Projection Beams on Piazza Grande -->
-          <circle cx="320" cy="110" r="120" fill="url(#projGlow)" />
-          <g opacity="0.35" stroke="#E9C46A" stroke-width="2">
-            <line x1="320" y1="100" x2="220" y2="30" />
-            <line x1="320" y1="100" x2="320" y2="15" />
-            <line x1="320" y1="100" x2="420" y2="30" />
-            <circle cx="320" cy="100" r="38" fill="none" stroke-dasharray="5 5" />
+          <!-- Proiezioni luminose Arezzo Christmas Light -->
+          <circle cx="300" cy="108" r="125" fill="url(#lightShowGlow)" />
+          <g opacity="0.4" stroke="#E9C46A" stroke-width="2">
+            <line x1="300" y1="98" x2="205" y2="26" />
+            <line x1="300" y1="98" x2="300" y2="14" />
+            <line x1="300" y1="98" x2="395" y2="26" />
+            <circle cx="300" cy="98" r="38" fill="none" stroke-dasharray="5 5" />
           </g>
 
-          <!-- Vasari Loggia & Piazza Grande Renaissance Buildings -->
-          <g transform="translate(80, 62)">
-            <rect x="0" y="34" width="440" height="100" fill="#B48A64" />
-            <rect x="0" y="24" width="440" height="14" fill="#9B2226" />
-            <!-- Loggia Arches -->
+          <!-- Logge del Vasari in Piazza Grande -->
+          <g transform="translate(65, 62)">
+            <rect x="0" y="34" width="445" height="100" fill="#B48A64" />
+            <rect x="0" y="24" width="445" height="14" fill="#9B2226" />
             <g fill="#2A1F1D">
               <path d="M22 134 L22 92 A18 18 0 0 1 58 92 L58 134 Z" />
               <path d="M74 134 L74 92 A18 18 0 0 1 110 92 L110 134 Z" />
@@ -725,215 +834,204 @@
               <path d="M334 134 L334 92 A18 18 0 0 1 370 92 L370 134 Z" />
               <path d="M386 134 L386 92 A18 18 0 0 1 422 92 L422 134 Z" />
             </g>
-            <!-- Projected Stars & Snowflakes on Facade -->
-            <g fill="#FFF3B0" opacity="0.9">
+            <!-- Proiezioni di stelle sulla facciata -->
+            <g fill="#FFF3B0" opacity="0.92">
               <circle cx="55" cy="56" r="5" /><circle cx="145" cy="52" r="7" />
               <circle cx="245" cy="58" r="6" /><circle cx="345" cy="50" r="8" />
             </g>
           </g>
 
-          <!-- Piazza Ground -->
+          <!-- Pavimentazione Piazza -->
           <rect x="0" y="192" width="900" height="48" fill="#1E293B" />
 
-          <!-- Christmas Trees -->
-          <g transform="translate(570, 118)">
-            <polygon points="0,0 -28,44 28,44" fill="#2D6A4F" />
-            <polygon points="0,24 -36,74 36,74" fill="#1B4332" />
-            <circle cx="0" cy="-2" r="5" fill="#E9C46A" />
-            <circle cx="-12" cy="36" r="3.5" fill="#FF6B6B" />
-            <circle cx="14" cy="54" r="3.5" fill="#FFF3B0" />
+          <!-- Baita Tirolese e Abete -->
+          <g transform="translate(525, 134)">
+            <rect x="0" y="20" width="84" height="48" rx="3" fill="#8B5A2B" stroke="#5C3A21" stroke-width="2" />
+            <polygon points="-8,22 42,-4 92,22" fill="#9B2226" />
+            <rect x="14" y="30" width="56" height="22" rx="2" fill="#FFF3B0" />
+          </g>
+          <g transform="translate(618, 122)">
+            <polygon points="0,0 -22,38 22,38" fill="#2D6A4F" />
+            <polygon points="0,22 -30,68 30,68" fill="#1B4332" />
+            <circle cx="0" cy="-2" r="4.5" fill="#E9C46A" />
+            <circle cx="-10" cy="34" r="3" fill="#FF6B6B" />
+            <circle cx="12" cy="50" r="3" fill="#FFF3B0" />
           </g>
 
-          <!-- Eurochocolate: Chocolate Bar & Steaming Hot Chocolate Mug -->
-          <g transform="translate(650, 72)">
-            <!-- Chocolate Bar -->
-            <g transform="rotate(-12 40 60)">
-              <rect x="0" y="25" width="76" height="96" rx="6" fill="#4A2511" stroke="#2B1408" stroke-width="2.5" />
+          <!-- Eurochocolate: Tavoletta di cioccolato e tazza di cioccolata calda -->
+          <g transform="translate(670, 72)">
+            <g transform="rotate(-12 38 60)">
+              <rect x="0" y="24" width="74" height="94" rx="6" fill="#4A2511" stroke="#2B1408" stroke-width="2.5" />
               <g fill="#633319">
-                <rect x="8" y="34" width="26" height="22" rx="2" /><rect x="42" y="34" width="26" height="22" rx="2" />
-                <rect x="8" y="62" width="26" height="22" rx="2" /><rect x="42" y="62" width="26" height="22" rx="2" />
+                <rect x="8" y="33" width="25" height="21" rx="2" /><rect x="41" y="33" width="25" height="21" rx="2" />
+                <rect x="8" y="60" width="25" height="21" rx="2" /><rect x="41" y="60" width="25" height="21" rx="2" />
               </g>
-              <!-- Foil & Red Wrapper -->
-              <rect x="-2" y="84" width="80" height="40" rx="4" fill="#9B2226" />
-              <rect x="-2" y="82" width="80" height="6" fill="#E9C46A" />
+              <rect x="-2" y="82" width="78" height="38" rx="4" fill="#9B2226" />
+              <rect x="-2" y="80" width="78" height="6" fill="#E9C46A" />
             </g>
-            <!-- Hot Chocolate Mug -->
-            <g transform="translate(92, 54)">
-              <!-- Steam -->
-              <path d="M22 -6 Q16 -18 24 -28" fill="none" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round" opacity="0.8" />
-              <path d="M40 -8 Q34 -22 42 -32" fill="none" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round" opacity="0.8" />
-              <!-- Handle -->
-              <path d="M62 18 C82 18 82 54 62 54" fill="none" stroke="#FAF7F2" stroke-width="7" stroke-linecap="round" />
-              <!-- Mug Body -->
-              <rect x="0" y="6" width="66" height="62" rx="10" fill="#FAF7F2" />
-              <!-- Whipped Cream / Hot Cocoa Top -->
-              <ellipse cx="33" cy="8" rx="30" ry="9" fill="#5C2D16" />
-              <circle cx="24" cy="4" r="6" fill="#FFF" />
-              <circle cx="36" cy="2" r="7" fill="#FFF" />
-              <circle cx="46" cy="5" r="5" fill="#FFF" />
-              <!-- Decorative Star -->
-              <circle cx="33" cy="38" r="10" fill="#9B2226" />
-              <circle cx="33" cy="38" r="4" fill="#E9C46A" />
+            <!-- Tazza fumante -->
+            <g transform="translate(88, 54)">
+              <path d="M20 -6 Q14 -18 22 -28" fill="none" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+              <path d="M38 -8 Q32 -22 40 -32" fill="none" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round" opacity="0.85" />
+              <path d="M60 18 C78 18 78 52 60 52" fill="none" stroke="#FAF7F2" stroke-width="7" stroke-linecap="round" />
+              <rect x="0" y="6" width="64" height="60" rx="10" fill="#FAF7F2" />
+              <ellipse cx="32" cy="8" rx="29" ry="9" fill="#5C2D16" />
+              <circle cx="22" cy="4" r="6" fill="#FFF" /><circle cx="34" cy="2" r="7" fill="#FFF" /><circle cx="44" cy="5" r="5" fill="#FFF" />
+              <circle cx="32" cy="36" r="10" fill="#9B2226" />
+              <circle cx="32" cy="36" r="4" fill="#E9C46A" />
             </g>
           </g>
         </svg>
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-5">
-          <span class="text-gold-bright text-xs font-bold uppercase tracking-widest">Giorno 2 • Domenica 6 Dicembre</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-5">
+          <span class="text-gold-bright text-xs sm:text-sm font-bold uppercase tracking-widest">Giorno 2 • Domenica 6 Dicembre</span>
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Arezzo Città del Natale &amp; Eurochocolate</h2>
         </div>
       </div>
 
-      <!-- Accordion: Logistica & Parcheggi Arezzo (Piano A, B, C) -->
-      <div class="bg-white rounded-2xl shadow-sm card-shadow border border-amber-200 overflow-hidden">
-        <button type="button" onclick="toggleAccordion('acc-ztl-dom6')" class="w-full px-5 py-4 flex items-center justify-between bg-amber-50/70 hover:bg-amber-50 transition text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">🚗</span>
+      <!-- BOX LOGISTICA E PARCHEGGI AREZZO (PIANO A / B / C) -->
+      <div class="avoid-break bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-logistica-dom6')" class="w-full px-5 py-4 flex items-center justify-between bg-amber-50/80 hover:bg-amber-50 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🚗</span>
             <div>
-              <h3 class="font-bold text-burgundy text-base sm:text-lg">Attenzione ZTL &amp; Parcheggi (Piano A / B / C)</h3>
-              <p class="text-xs text-gray-600">Circa 50 min dal resort • Partenza consigliata 8:45 / 9:00</p>
+              <h3 class="font-bold text-burgundy text-base sm:text-lg">Logistica, ZTL e Parcheggi (Piano A / B / C)</h3>
+              <p class="text-xs sm:text-sm text-gray-600">Circa 50 min dal resort • Partenza consigliata 8:45 / 9:00</p>
             </div>
           </div>
-          <span id="icon-acc-ztl-dom6" class="text-burgundy font-bold text-xl transition-transform">▾</span>
+          <span id="icon-acc-logistica-dom6" class="text-burgundy font-bold text-xl transition-transform">▾</span>
         </button>
-        <div id="acc-ztl-dom6" class="accordion-body px-5 py-4 space-y-3 border-t border-amber-100">
-          <div class="bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-gray-800 space-y-1">
-            <p><strong class="text-burgundy">🚫 Attenzione ZTL:</strong> Attiva tutto il giorno (<strong>8:00–24:00</strong>), impostate sempre il parcheggio sul navigatore e <strong>NON</strong> la città.</p>
-            <p><strong>⏰ Partenza consigliata:</strong> Verso le <strong>8:45 / 9:00</strong> per trovare posto subito.</p>
+
+        <div id="acc-logistica-dom6" class="accordion-body px-5 py-4 space-y-3 border-t border-amber-100">
+          <!-- ZTL & Partenza -->
+          <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 text-sm sm:text-base text-gray-800 space-y-1.5">
+            <p><strong class="text-burgundy">🚫 Attenzione ZTL:</strong> attiva tutto il giorno (<strong>8:00–24:00</strong>), impostate sempre il parcheggio sul navigatore e <strong>NON</strong> la città.</p>
+            <p><strong>⏰ Partenza consigliata:</strong> verso le <strong>8:45 / 9:00</strong> per trovare posto subito.</p>
           </div>
 
-          <!-- Piano A (Green) -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-sm">
-              <span class="inline-block bg-emerald-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">🟢 PIANO A – IL PIÙ COMODO</span>
-              <p class="font-bold text-pine text-base">Parcheggio Pietri</p>
-              <p class="text-gray-700">1€/ora o 8€ tutto il giorno (occhio a non occupare i posti residenti). Alla base ci sono le <strong>scale mobili (6:00–22:00)</strong> che vi portano dritti nella parte alta del centro.</p>
+          <!-- Piano A (Card Verde) -->
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base space-y-1">
+              <span class="inline-block bg-emerald-700 text-white text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full">🟢 PIANO A – CON SCALE MOBILI</span>
+              <h4 class="font-bold text-pine text-base sm:text-lg">Parcheggio Pietri</h4>
+              <p class="text-gray-800">1€/ora o 8€ tutto il giorno (occhio a non occupare i posti residenti). Alla base ci sono le <strong>scale mobili (6:00–22:00)</strong> che vi portano dritti nella parte alta del centro.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Parcheggio+Pietri+Arezzo" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Parcheggio+Pietri+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-3 rounded-xl text-sm shadow-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
 
-          <!-- Piano B (Yellow/Amber) -->
-          <div class="bg-amber-50 border border-amber-300 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-sm">
-              <span class="inline-block bg-amber-500 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">🟡 PIANO B – SE IL PIETRI È PIENO</span>
-              <p class="font-bold text-amber-950 text-base">Parcheggio Multipiano Baldaccio</p>
-              <p class="text-gray-700">8€ tariffa giornaliera speciale, coperto, 10–15 min a piedi dal centro.</p>
+          <!-- Piano B (Card Ambra) -->
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base space-y-1">
+              <span class="inline-block bg-amber-600 text-white text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full">🟡 PIANO B – SE IL PIETRI È PIENO</span>
+              <h4 class="font-bold text-amber-950 text-base sm:text-lg">Parcheggio Multipiano Baldaccio</h4>
+              <p class="text-gray-800">8€ tariffa giornaliera speciale, coperto, 10–15 min a piedi dal centro.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Parcheggio+Multipiano+Baldaccio+Arezzo" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Parcheggio+Multipiano+Baldaccio+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-3 rounded-xl text-sm shadow-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
 
-          <!-- Piano C (Blue) -->
-          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-sm">
-              <span class="inline-block bg-sky-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-full mb-1">🔵 PIANO C – CON NAVETTA</span>
-              <p class="font-bold text-sky-950 text-base">Arezzo Fiere e Congressi</p>
-              <p class="text-gray-700">10€ al giorno con <strong>navetta A/R gratuita</strong> per il centro dalle 9:00 alle 22:00.</p>
+          <!-- Piano C (Card Blu) -->
+          <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-sm sm:text-base space-y-1">
+              <span class="inline-block bg-sky-700 text-white text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full">🔵 PIANO C – CON NAVETTA GRATUITA</span>
+              <h4 class="font-bold text-sky-950 text-base sm:text-lg">Arezzo Fiere e Congressi</h4>
+              <p class="text-gray-800">10€ al giorno con <strong>navetta A/R gratuita</strong> per il centro dalle 9:00 alle 22:00.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Arezzo+Fiere+e+Congressi" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-sky-700 hover:bg-sky-800 text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Arezzo+Fiere+e+Congressi" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-sky-700 hover:bg-sky-800 text-white font-bold px-4 py-3 rounded-xl text-sm shadow-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
         </div>
       </div>
 
-      <!-- Checklist Stops Domenica 6 -->
-      <div class="space-y-3.5">
-        <!-- Stop 1 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="dom6-tirolese">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('dom6-tirolese', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">🏔️ 10:00 – 21:00 • GRATIS</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Villaggio Tirolese in Piazza Grande</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Oltre 40 baite in legno autentiche con artigianato e le <em>Baitine del Gusto</em> (brezel, canederli, strudel, panini tirolesi).</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Piazza+Grande+Arezzo" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Piazza Grande su Maps
-                </a>
-              </div>
-            </div>
-          </label>
+      <!-- COSA VEDERE E FARE AD AREZZO -->
+      <div class="space-y-4">
+        <!-- Villaggio Tirolese -->
+        <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35 space-y-3">
+          <div>
+            <span class="inline-block bg-burgundy/10 text-burgundy text-xs font-bold px-3 py-1 rounded-full mb-2">🏔️ 10:00 – 21:00 • GRATIS</span>
+            <h3 class="font-serif text-xl font-bold text-pine">Villaggio Tirolese in Piazza Grande</h3>
+            <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+              Oltre 40 baite in legno autentiche con artigianato e le <em>Baitine del Gusto</em> (brezel, canederli, strudel, panini tirolesi).
+            </p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Piazza+Grande+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+            <span>📍</span> Apri Piazza Grande su Maps
+          </a>
         </div>
 
-        <!-- Stop 2 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="dom6-eurochocolate">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('dom6-eurochocolate', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">🍫 10:00 – 20:00 • GRATIS</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Christmas Village &amp; EUROCHOCOLATE al Parco Il Prato</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">A due passi da Piazza Grande, area interamente dedicata al cioccolato artigianale e ai dolci natalizi (<strong>tappa per papà 🍫</strong>).</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Parco+Il+Prato+Arezzo" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Parco Il Prato su Maps
-                </a>
-              </div>
+        <!-- Christmas Village & Eurochocolate (Tappa per papà!) -->
+        <div class="avoid-break bg-gradient-to-br from-amber-50/80 via-white to-orange-50/50 rounded-2xl p-5 shadow-sm border-2 border-gold space-y-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="bg-pine/10 text-pine text-xs font-bold px-3 py-1 rounded-full">🎡 10:00 – 20:00 • GRATIS</span>
+              <span class="bg-amber-800 text-amber-100 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full shadow-sm">
+                🍫 Tappa per papà!
+              </span>
             </div>
-          </label>
+            <h3 class="font-serif text-xl font-bold text-pine">Christmas Village &amp; EUROCHOCOLATE al Parco Il Prato</h3>
+            <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+              A due passi da Piazza Grande, area interamente dedicata al <strong>cioccolato artigianale e ai dolci natalizi</strong>.
+            </p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Parco+Il+Prato+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pine hover:bg-pine-light active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+            <span>📍</span> Apri Parco Il Prato su Maps
+          </a>
         </div>
 
-        <!-- Stop 3 -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="dom6-luci">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('dom6-luci', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">✨ Dalle 17:00 • GRATIS</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Pomeriggio e Spettacolo di Luci</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Passeggiata verso il Mercatino della Creatività in Piazza Guido Monaco e poi ritorno verso Piazza Grande e Piazza della Libertà per vedere le proiezioni natalizie sui palazzi (<strong>Arezzo Christmas Light</strong>) e la <em>Luna di Natale</em>.</p>
-            </div>
-          </label>
+        <!-- Pomeriggio e Spettacolo di Luci -->
+        <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35">
+          <span class="inline-block bg-indigo-100 text-indigo-900 text-xs font-bold px-3 py-1 rounded-full mb-2">✨ Dalle 17:00 • GRATIS</span>
+          <h3 class="font-serif text-xl font-bold text-pine">Pomeriggio e Spettacolo di Luci</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            Passeggiata verso il <strong>Mercatino della Creatività</strong> in Piazza Guido Monaco e poi ritorno verso Piazza Grande e Piazza della Libertà per vedere le proiezioni natalizie sui palazzi (<strong>Arezzo Christmas Light</strong>) e la <em>Luna di Natale</em>.
+          </p>
         </div>
       </div>
 
-      <!-- Accordion: Dove mangiare ad Arezzo -->
-      <div class="bg-white rounded-2xl shadow-sm card-shadow border border-gold/40 overflow-hidden">
-        <button type="button" onclick="toggleAccordion('acc-food-dom6')" class="w-full px-5 py-4 flex items-center justify-between bg-cream/70 hover:bg-cream transition text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">🥪</span>
+      <!-- DOVE MANGIARE AD AREZZO -->
+      <div class="avoid-break bg-white rounded-2xl shadow-sm border border-gold/40 overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-food-arezzo')" class="w-full px-5 py-4 flex items-center justify-between bg-cream/80 hover:bg-cream transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🥪</span>
             <div>
               <h3 class="font-bold text-pine text-base sm:text-lg">Dove mangiare ad Arezzo</h3>
-              <p class="text-xs text-gray-600">Street food per pranzo e osteria tipica per cena</p>
+              <p class="text-xs sm:text-sm text-gray-600">Street food per pranzo e osteria storica per cena</p>
             </div>
           </div>
-          <span id="icon-acc-food-dom6" class="text-pine font-bold text-xl transition-transform">▾</span>
+          <span id="icon-acc-food-arezzo" class="text-pine font-bold text-xl transition-transform">▾</span>
         </button>
-        <div id="acc-food-dom6" class="accordion-body px-5 py-4 space-y-3 border-t border-gold/20">
+
+        <div id="acc-food-arezzo" class="accordion-body px-5 py-4 space-y-3 border-t border-gold/25">
           <!-- Berni's -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">Berni's Schiacciate Toscane</h4>
-              <p class="text-sm text-gray-700">Schiacciate calde farcite al momento con salumi e formaggi (10–15€ a testa). Aperto 12:00–15:00 e 18:30–21:30.</p>
+              <h4 class="font-bold text-pine text-base">Berni's Schiacciate Toscane</h4>
+              <p class="text-sm text-gray-700 mt-0.5">Schiacciate calde farcite al momento con salumi e formaggi (<strong>10–15€ a testa</strong>). Aperto 12:00–15:00 e 18:30–21:30.</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Bernis+Schiacciate+Toscane+Arezzo" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Bernis+Schiacciate+Toscane+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
           <!-- Lo Spaccio -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">Lo Spaccio Focacce Panini <span class="text-xs font-normal text-gray-500">(alternativa pranzo)</span></h4>
-              <p class="text-sm text-gray-700">Focacce e panini abbondanti in centro (11:30–15:00).</p>
+              <h4 class="font-bold text-pine text-base">Lo Spaccio Focacce Panini <span class="text-xs font-semibold text-gray-500">(alternativa pranzo)</span></h4>
+              <p class="text-sm text-gray-700 mt-0.5">Focacce e panini abbondanti in centro (11:30–15:00).</p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Lo+Spaccio+Focacce+Panini+Arezzo" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Lo+Spaccio+Focacce+Panini+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
           <!-- L'Agania -->
-          <div class="p-3.5 rounded-xl bg-cream/60 border border-gold/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-4 rounded-2xl bg-cream/60 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="font-bold text-pine">Antica Osteria l'Agania <span class="text-xs font-normal text-gray-500">(cena seduti, se restate)</span></h4>
-              <p class="text-sm text-gray-700">Istituzione aretina per ribollita, pappa al pomodoro e pici. <em class="text-burgundy font-medium">Sarebbe da prenotare!</em></p>
+              <h4 class="font-bold text-pine text-base">Antica Osteria l'Agania <span class="text-xs font-semibold text-gray-500">(cena seduti, se restate)</span></h4>
+              <p class="text-sm text-gray-700 mt-0.5">Istituzione aretina per ribollita, pappa al pomodoro e pici. <strong class="text-burgundy">Sarebbe da prenotare!</strong></p>
             </div>
-            <a href="https://www.google.com/maps/search/?api=1&query=Antica+Osteria+l+Agania+Arezzo" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm transition">
+            <a href="https://www.google.com/maps/search/?api=1&query=Antica+Osteria+l+Agania+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
               📍 Apri su Google Maps
             </a>
           </div>
@@ -941,204 +1039,200 @@
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 4: LUNEDÌ 7 DICEMBRE – BORGHI VAL D'ORCIA             -->
-    <!-- ========================================================= -->
+    <!-- =====================================================================
+         SCHEDA 4: LUN 7 – BORGHI VAL D'ORCIA (PONTE)
+         ===================================================================== -->
     <section id="tab-lun7" class="tab-panel hidden space-y-5">
-      <!-- Panoramic SVG Banner: Val d'Orcia -->
-      <div class="rounded-3xl overflow-hidden shadow-md bg-pine relative">
-        <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Colline della Val d'Orcia con cipressi, pecorino, ulivi e vasca termale fumante di Bagno Vignoni">
+
+      <!-- SVG 4: Val d'Orcia, colline, Pienza e la vasca fumante illuminata di Bagno Vignoni -->
+      <div class="avoid-break rounded-3xl overflow-hidden shadow-md bg-pine relative">
+        <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Colline della Val d'Orcia, cipressi, pecorino di Pienza e la vasca termale fumante illuminata di Bagno Vignoni al tramonto">
           <defs>
             <linearGradient id="valdorciaSky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#1E3A5F" />
               <stop offset="55%" stop-color="#9B2226" />
               <stop offset="100%" stop-color="#E9C46A" />
             </linearGradient>
-            <linearGradient id="thermalWater" x1="0" y1="0" x2="1" y2="0">
+            <linearGradient id="thermalPool" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#2A9D8F" />
               <stop offset="50%" stop-color="#52B788" />
               <stop offset="100%" stop-color="#1B4332" />
             </linearGradient>
           </defs>
           <rect width="900" height="240" fill="url(#valdorciaSky)" />
-          <!-- Rolling Val d'Orcia Hills -->
-          <path d="M0 165 Q210 95 450 155 T900 135 L900 240 L0 240 Z" fill="#2D6A4F" />
+          <!-- Colline della Val d'Orcia -->
+          <path d="M0 164 Q210 94 450 154 T900 134 L900 240 L0 240 Z" fill="#2D6A4F" />
           <path d="M0 190 Q280 140 560 185 T900 175 L900 240 L0 240 Z" fill="#1B4332" />
 
-          <!-- Cypress Row -->
+          <!-- Filare di cipressi -->
           <g fill="#0E241B">
-            <ellipse cx="95" cy="130" rx="6" ry="30" />
-            <ellipse cx="118" cy="126" rx="6" ry="32" />
-            <ellipse cx="142" cy="132" rx="6" ry="28" />
-            <ellipse cx="165" cy="138" rx="5" ry="24" />
+            <ellipse cx="90" cy="130" rx="6" ry="30" />
+            <ellipse cx="114" cy="126" rx="6" ry="32" />
+            <ellipse cx="138" cy="132" rx="6" ry="28" />
+            <ellipse cx="160" cy="138" rx="5" ry="24" />
           </g>
 
-          <!-- Olive Branch (San Quirico Festa dell'Olio) -->
-          <g transform="translate(220, 62) rotate(12)" opacity="0.9">
-            <path d="M0 40 Q45 15 95 10" fill="none" stroke="#D4A373" stroke-width="3" />
-            <ellipse cx="28" cy="22" rx="12" ry="5" transform="rotate(-25 28 22)" fill="#74C69D" />
-            <ellipse cx="55" cy="14" rx="12" ry="5" transform="rotate(-15 55 14)" fill="#52B788" />
-            <ellipse cx="78" cy="16" rx="11" ry="5" transform="rotate(20 78 16)" fill="#74C69D" />
-            <circle cx="42" cy="30" r="5" fill="#1B4332" />
-            <circle cx="66" cy="24" r="5" fill="#142920" />
+          <!-- Profilo borgo di Pienza sul colle -->
+          <g transform="translate(210, 96)" fill="#182C23">
+            <rect x="0" y="18" width="22" height="16" />
+            <rect x="24" y="6" width="14" height="28" />
+            <polygon points="24,6 31,-2 38,6" />
+            <rect x="40" y="14" width="32" height="20" />
+            <rect x="74" y="20" width="20" height="14" />
+            <g fill="#E9C46A">
+              <rect x="29" y="12" width="4" height="5" />
+              <rect x="48" y="20" width="4" height="4" />
+              <rect x="58" y="20" width="4" height="4" />
+            </g>
           </g>
 
-          <!-- Pecorino Cheese Wheel (Pienza & Cugusi) -->
-          <g transform="translate(365, 138)">
+          <!-- Forma di Pecorino di Pienza -->
+          <g transform="translate(362, 138)">
             <ellipse cx="42" cy="40" rx="40" ry="14" fill="#B07D4F" />
             <rect x="2" y="20" width="80" height="20" fill="#C68E5B" />
             <ellipse cx="42" cy="20" rx="40" ry="14" fill="#F4D58D" stroke="#D4A373" stroke-width="2" />
-            <!-- Cut Wedge -->
             <polygon points="42,20 82,20 68,32 42,32" fill="#FFF3B0" />
           </g>
 
-          <!-- Bagno Vignoni Steaming Thermal Pool at Twilight -->
-          <g transform="translate(525, 132)">
-            <!-- Stone Renaissance Loggia edge -->
-            <rect x="0" y="34" width="320" height="58" rx="6" fill="#C2B29F" stroke="#8C7A6B" stroke-width="3" />
-            <!-- Thermal Water -->
-            <rect x="14" y="44" width="292" height="38" rx="4" fill="url(#thermalWater)" />
-            <!-- Golden Christmas Reflections on Water -->
-            <g fill="#E9C46A" opacity="0.7">
-              <ellipse cx="70" cy="64" rx="18" ry="3" />
-              <ellipse cx="160" cy="58" rx="26" ry="3.5" />
-              <ellipse cx="250" cy="66" rx="20" ry="3" />
+          <!-- Vasca termale fumante e illuminata di Bagno Vignoni al tramonto -->
+          <g transform="translate(520, 132)">
+            <rect x="0" y="34" width="325" height="58" rx="6" fill="#C2B29F" stroke="#8C7A6B" stroke-width="3" />
+            <rect x="14" y="44" width="297" height="38" rx="4" fill="url(#thermalPool)" />
+            <!-- Riflessi dorati sull'acqua -->
+            <g fill="#E9C46A" opacity="0.75">
+              <ellipse cx="70" cy="64" rx="20" ry="3" />
+              <ellipse cx="162" cy="58" rx="28" ry="3.5" />
+              <ellipse cx="255" cy="66" rx="20" ry="3" />
             </g>
-            <!-- Rising Warm Steam -->
-            <g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55">
-              <path d="M65 44 Q52 22 70 4" />
-              <path d="M125 46 Q112 20 132 0" />
-              <path d="M185 44 Q172 22 192 2" />
-              <path d="M245 46 Q234 24 252 6" />
+            <!-- Vapore caldo che sale nell'aria di dicembre -->
+            <g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.6">
+              <path d="M64 44 Q52 22 70 4" />
+              <path d="M126 46 Q112 20 132 0" />
+              <path d="M188 44 Q174 22 194 2" />
+              <path d="M250 46 Q236 24 256 6" />
             </g>
-            <!-- String of Christmas Lights above the pool -->
-            <path d="M-10 10 Q160 32 330 8" fill="none" stroke="#D4A373" stroke-width="1.8" />
-            <circle cx="45" cy="18" r="4" fill="#FFF3B0" />
-            <circle cx="115" cy="22" r="4" fill="#E9C46A" />
-            <circle cx="190" cy="22" r="4" fill="#FF6B6B" />
-            <circle cx="265" cy="17" r="4" fill="#FFF3B0" />
+            <!-- Luci natalizie sopra la vasca -->
+            <path d="M-10 10 Q162 32 335 8" fill="none" stroke="#D4A373" stroke-width="1.8" />
+            <circle cx="48" cy="18" r="4" fill="#FFF3B0" />
+            <circle cx="118" cy="22" r="4" fill="#E9C46A" />
+            <circle cx="192" cy="22" r="4" fill="#FF6B6B" />
+            <circle cx="268" cy="17" r="4" fill="#FFF3B0" />
           </g>
         </svg>
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-5">
-          <span class="text-gold-bright text-xs font-bold uppercase tracking-widest">Giorno 3 • Lunedì 7 Dicembre (Ponte)</span>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-5">
+          <span class="text-gold-bright text-xs sm:text-sm font-bold uppercase tracking-widest">Giorno 3 • Lunedì 7 Dicembre (Ponte)</span>
           <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Borghi della Val d'Orcia</h2>
         </div>
       </div>
 
-      <!-- Checklist Stops Lunedì 7 -->
-      <div class="space-y-3.5">
-        <!-- Stop 1: Pienza -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="lun7-pienza">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('lun7-pienza', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">🏘️ Mattina 10:00 – 12:15</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Pienza</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">A 20 min dal resort. Borgo rinascimentale, pieno di botteghe di pecorino, affacci sulle colline e <strong>Mercatini di Natale</strong> attivi proprio dal 5 all'8 dicembre.</p>
-              <p class="text-sm text-pine-light bg-pine/5 rounded-xl p-2.5 mt-2.5">
-                <strong>📸 Extra opzionale:</strong> Lungo la strada c'è <strong>Monticchiello</strong>, un minuscolo borgo medievale carino per una sosta veloce di 15 minuti.
-              </p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Pienza+SI" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Pienza su Google Maps
-                </a>
-              </div>
-            </div>
-          </label>
+      <!-- MATTINA: PIENZA + MONTICCHIELLO -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35 space-y-3.5">
+        <div>
+          <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-3 py-1 rounded-full mb-2">🏘️ Mattina • 10:00 – 12:15</span>
+          <h3 class="font-serif text-xl font-bold text-pine">Pienza</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            A 20 min dal resort. Borgo rinascimentale, pieno di botteghe di pecorino, affacci sulle colline e <strong>Mercatini di Natale</strong> attivi proprio dal 5 all'8 dicembre.
+          </p>
         </div>
 
-        <!-- Stop 2: Caseificio Cugusi -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="lun7-cugusi">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('lun7-cugusi', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">🧀 Pranzo</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Caseificio Cugusi (tra Montepulciano e Pienza)</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Perfetto per un pranzo informale e panoramico con taglieri di pecorino, salumi e pane fresco.</p>
-              <div class="mt-2.5 bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-amber-950">
-                <strong>⏰ Occhio all'orario:</strong> Di solito il lunedì fa pausa <strong>13:00–15:00</strong> (anche se essendo ponte potrebbe fare continuato: conviene arrivare entro le 12:15 oppure fare uno spuntino ai mercatini di Pienza e passare qui alle 15:00).
-              </div>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Caseificio+Cugusi+Silvana+Montepulciano" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Caseificio Cugusi su Maps
-                </a>
-              </div>
-            </div>
-          </label>
-        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Pienza+SI" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+          <span>📍</span> Apri Pienza su Google Maps
+        </a>
 
-        <!-- Stop 3: San Quirico d'Orcia -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="lun7-sanquirico">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('lun7-sanquirico', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-0.5 rounded-full">🫒 Primo pomeriggio 14:30 – 16:15</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">San Quirico d'Orcia</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Dal 5 all'8 dicembre c'è la <strong>32ª Festa dell'Olio</strong> (mercatino dell'olio nuovo, bruschette e stand gastronomici) insieme agli allestimenti natalizi de <em>Il Palazzo delle Fiabe</em> (<strong>per la mamma ✨</strong>).</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=San+Quirico+d+Orcia" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri San Quirico su Maps
-                </a>
-              </div>
-            </div>
-          </label>
-        </div>
-
-        <!-- Stop 4: Bagno Vignoni -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="lun7-bagnovignoni">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('lun7-bagnovignoni', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">♨️ Tramonto 16:30 – 17:30</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Bagno Vignoni</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Da vedere proprio all'imbrunire: la grande vasca termale calda al centro della piazza fuma nell'aria fredda con le luci di Natale accese.</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Bagno+Vignoni" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Bagno Vignoni su Maps
-                </a>
-              </div>
-            </div>
-          </label>
-        </div>
-
-        <!-- Cena Card with Quick Jump Button -->
-        <div class="bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h4 class="font-bold text-pine text-base sm:text-lg flex items-center gap-2">
-              <span>🍽️</span> Cena a Montepulciano
-            </h4>
-            <p class="text-sm text-gray-700 mt-1">Rientro a Montepulciano (25 min di auto) e cena in una delle trattorie della lista di Sabato 5 (<em>meglio prenotare</em>).</p>
+        <!-- Extra opzionale: Monticchiello -->
+        <div class="bg-cream border border-gold/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-sm sm:text-base text-gray-800">
+            <span class="text-xs font-bold uppercase text-pine block mb-0.5">📸 Extra opzionale lungo la strada</span>
+            <strong>Monticchiello:</strong> un minuscolo borgo medievale carino per una sosta veloce di 15 minuti.
           </div>
-          <button
-            type="button"
-            onclick="openMontepulcianoRestaurants()"
-            class="shrink-0 inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-semibold px-5 py-3 rounded-xl text-sm shadow transition"
-          >
-            🍽️ Vedi Ristoranti Montepulciano
-          </button>
+          <a href="https://www.google.com/maps/search/?api=1&query=Monticchiello+SI" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+            📍 Apri Monticchiello
+          </a>
         </div>
+      </div>
+
+      <!-- PRANZO: CASEIFICIO CUGUSI -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35 space-y-3">
+        <div>
+          <span class="inline-block bg-gold/30 text-pine text-xs font-bold px-3 py-1 rounded-full mb-2">🧀 Pranzo • Tra Montepulciano e Pienza</span>
+          <h3 class="font-serif text-xl font-bold text-pine">Caseificio Cugusi</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            Perfetto per un pranzo informale e panoramico con <strong>taglieri di pecorino, salumi e pane fresco</strong>.
+          </p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-sm sm:text-base text-amber-950">
+          <strong>⏰ Occhio all'orario:</strong> di solito il lunedì fa pausa <strong>13:00–15:00</strong> (anche se essendo ponte potrebbe fare continuato: conviene arrivare entro le <strong>12:15</strong> oppure fare uno spuntino ai mercatini di Pienza e passare qui alle <strong>15:00</strong>).
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Caseificio+Cugusi+Silvana+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pine hover:bg-pine-light active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+          <span>📍</span> Apri Caseificio Cugusi su Maps
+        </a>
+      </div>
+
+      <!-- PRIMO POMERIGGIO: SAN QUIRICO D'ORCIA (PER LA MAMMA!) -->
+      <div class="avoid-break bg-gradient-to-br from-emerald-50/70 via-white to-amber-50/40 rounded-2xl p-5 shadow-sm border-2 border-pine/25 space-y-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="bg-emerald-100 text-emerald-900 text-xs font-bold px-3 py-1 rounded-full">🫒 Primo pomeriggio • 14:30 – 16:15</span>
+            <span class="bg-burgundy text-white text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full shadow-sm">
+              ✨ Per la mamma!
+            </span>
+          </div>
+          <h3 class="font-serif text-xl font-bold text-pine">San Quirico d'Orcia</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            Dal 5 all'8 dicembre c'è la <strong>32ª Festa dell'Olio</strong> (mercatino dell'olio nuovo, bruschette e stand gastronomici) insieme agli allestimenti natalizi de <em>Il Palazzo delle Fiabe</em>.
+          </p>
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=San+Quirico+d+Orcia" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+          <span>📍</span> Apri San Quirico su Maps
+        </a>
+      </div>
+
+      <!-- TRAMONTO: BAGNO VIGNONI -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35 space-y-3">
+        <div>
+          <span class="inline-block bg-indigo-100 text-indigo-900 text-xs font-bold px-3 py-1 rounded-full mb-2">♨️ Tramonto • 16:30 – 17:30</span>
+          <h3 class="font-serif text-xl font-bold text-pine">Bagno Vignoni</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            Da vedere proprio all'imbrunire: la <strong>grande vasca termale calda</strong> al centro della piazza fuma nell'aria fredda con le luci di Natale accese.
+          </p>
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Bagno+Vignoni" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-pine hover:bg-pine-light active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+          <span>📍</span> Apri Bagno Vignoni su Maps
+        </a>
+      </div>
+
+      <!-- CENA LUNEDÌ 7 -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-pine flex items-center gap-2">
+            <span>🍽️</span> Cena a Montepulciano
+          </h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1 leading-relaxed">
+            Rientro a Montepulciano (25 min di auto), <strong>comodo parcheggio in hotel</strong> e cena in una delle trattorie della lista di Sabato 5 (<em>meglio prenotare</em>).
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="openCityRestaurants('Montepulciano')"
+          class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow transition"
+        >
+          🍽️ Vedi Ristoranti Montepulciano
+        </button>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 5: MARTEDÌ 8 DICEMBRE – LAGO TRASIMENO E RIENTRO      -->
-    <!-- ========================================================= -->
+    <!-- =====================================================================
+         SCHEDA 5: MAR 8 – LAGO TRASIMENO E RIENTRO
+         ===================================================================== -->
     <section id="tab-mar8" class="tab-panel hidden space-y-5">
-      <!-- Panoramic SVG Banner: Castiglione del Lago -->
-      <div class="rounded-3xl overflow-hidden shadow-md bg-pine relative">
-        <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Borgo di Castiglione del Lago sul Lago Trasimeno con riflessi dorati e luci natalizie sull'acqua">
+
+      <!-- SVG 5: Castiglione del Lago e riflessi di luci sul Lago Trasimeno -->
+      <div class="avoid-break rounded-3xl overflow-hidden shadow-md bg-pine relative">
+        <svg viewBox="0 0 900 240" class="w-full h-44 sm:h-56 block" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Castiglione del Lago con riflessi dorati di luci natalizie sul Lago Trasimeno">
           <defs>
             <linearGradient id="lakeSky" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#0F2027" />
-              <stop offset="60%" stop-color="#203A43" />
+              <stop offset="58%" stop-color="#203A43" />
               <stop offset="100%" stop-color="#D4A373" />
             </linearGradient>
             <linearGradient id="lakeWater" x1="0" y1="0" x2="0" y2="1">
@@ -1149,19 +1243,17 @@
           <rect width="900" height="145" fill="url(#lakeSky)" />
           <rect y="145" width="900" height="95" fill="url(#lakeWater)" />
 
-          <!-- Distant Umbrian Hills -->
-          <path d="M0 145 Q220 112 450 138 T900 125 L900 145 L0 145 Z" fill="#1B4332" opacity="0.8" />
+          <!-- Colline umbre sullo sfondo -->
+          <path d="M0 145 Q220 110 450 138 T900 124 L900 145 L0 145 Z" fill="#1B4332" opacity="0.82" />
 
-          <!-- Castiglione del Lago Promontory & Rocca del Leone -->
-          <g transform="translate(170, 56)">
-            <path d="M0 90 Q120 45 270 55 T560 90 Z" fill="#142920" />
-            <!-- Rocca Fortress & Village Houses -->
+          <!-- Promontorio di Castiglione del Lago & Rocca del Leone -->
+          <g transform="translate(165, 56)">
+            <path d="M0 90 Q120 44 270 54 T565 90 Z" fill="#142920" />
             <rect x="210" y="18" width="28" height="46" fill="#4A3B32" />
             <polygon points="208,18 224,6 240,18" fill="#9B2226" />
             <rect x="244" y="28" width="44" height="36" fill="#5C493E" />
             <rect x="292" y="34" width="38" height="30" fill="#4A3B32" />
             <rect x="165" y="36" width="40" height="28" fill="#5C493E" />
-            <!-- Warm Village Lights -->
             <g fill="#E9C46A">
               <circle cx="180" cy="48" r="2.5" /><circle cx="195" cy="48" r="2.5" />
               <circle cx="224" cy="34" r="3" /><circle cx="260" cy="42" r="2.5" />
@@ -1169,203 +1261,246 @@
             </g>
           </g>
 
-          <!-- Illuminated Christmas Tree Outline on the Water (Luci sul Trasimeno vibe) -->
-          <g transform="translate(690, 95)">
-            <polygon points="0,0 -40,52 40,52" fill="none" stroke="#E9C46A" stroke-width="2.5" stroke-dasharray="4 5" />
+          <!-- Albero luminoso sull'acqua (Luci sul Trasimeno) -->
+          <g transform="translate(690, 94)">
+            <polygon points="0,0 -42,52 42,52" fill="none" stroke="#E9C46A" stroke-width="2.5" stroke-dasharray="4 5" />
             <circle cx="0" cy="-2" r="5" fill="#FFF3B0" />
-            <circle cx="-14" cy="24" r="3" fill="#FF6B6B" />
-            <circle cx="12" cy="30" r="3" fill="#52B788" />
-            <circle cx="0" cy="42" r="3" fill="#E9C46A" />
+            <circle cx="-14" cy="24" r="3.2" fill="#FF6B6B" />
+            <circle cx="13" cy="30" r="3.2" fill="#52B788" />
+            <circle cx="0" cy="42" r="3.2" fill="#E9C46A" />
           </g>
 
-          <!-- Shimmering Golden Reflections on the Lake -->
-          <g fill="#E9C46A" opacity="0.65">
-            <rect x="350" y="156" width="85" height="3.5" rx="2" />
-            <rect x="370" y="168" width="55" height="3" rx="2" />
-            <rect x="385" y="182" width="32" height="2.5" rx="2" />
-            <rect x="652" y="156" width="76" height="4" rx="2" />
-            <rect x="665" y="170" width="52" height="3.5" rx="2" />
+          <!-- Riflessi luminosi sull'acqua del lago -->
+          <g fill="#E9C46A" opacity="0.7">
+            <rect x="348" y="156" width="88" height="3.5" rx="2" />
+            <rect x="368" y="168" width="56" height="3" rx="2" />
+            <rect x="384" y="182" width="34" height="2.5" rx="2" />
+            <rect x="650" y="156" width="80" height="4" rx="2" />
+            <rect x="664" y="170" width="54" height="3.5" rx="2" />
             <rect x="676" y="186" width="32" height="3" rx="2" />
             <rect x="684" y="202" width="18" height="2.5" rx="2" />
           </g>
         </svg>
-        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex flex-col justify-end p-5">
-          <span class="text-gold-bright text-xs font-bold uppercase tracking-widest">Giorno 4 • Martedì 8 Dicembre (Immacolata)</span>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Lago Trasimeno &amp; Rientro</h2>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-5">
+          <span class="text-gold-bright text-xs sm:text-sm font-bold uppercase tracking-widest">Giorno 4 • Martedì 8 Dicembre (Immacolata)</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Lago Trasimeno e Rientro</h2>
         </div>
       </div>
 
-      <!-- Accordion: Logistica Castiglione del Lago -->
-      <div class="bg-white rounded-2xl shadow-sm card-shadow border border-emerald-200 overflow-hidden">
-        <button type="button" onclick="toggleAccordion('acc-ztl-mar8')" class="w-full px-5 py-4 flex items-center justify-between bg-emerald-50/70 hover:bg-emerald-50 transition text-left">
-          <div class="flex items-center gap-2.5">
-            <span class="text-xl">🅿️</span>
+      <!-- LOGISTICA CASTIGLIONE DEL LAGO -->
+      <div class="avoid-break bg-white rounded-2xl shadow-sm border border-emerald-200 overflow-hidden">
+        <button type="button" onclick="toggleAccordion('acc-logistica-mar8')" class="w-full px-5 py-4 flex items-center justify-between bg-emerald-50/80 hover:bg-emerald-50 transition text-left">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🅿️</span>
             <div>
               <h3 class="font-bold text-pine text-base sm:text-lg">Logistica, Parcheggi &amp; Navetta</h3>
-              <p class="text-xs text-gray-600">Solo 30 min da Montepulciano, già sulla strada del ritorno</p>
+              <p class="text-xs sm:text-sm text-gray-600">Solo 30 min da Montepulciano, già sulla strada di casa</p>
             </div>
           </div>
-          <span id="icon-acc-ztl-mar8" class="text-pine font-bold text-xl transition-transform">▾</span>
+          <span id="icon-acc-logistica-mar8" class="text-pine font-bold text-xl transition-transform">▾</span>
         </button>
-        <div id="acc-ztl-mar8" class="accordion-body px-5 py-4 space-y-2 border-t border-emerald-100 text-sm sm:text-base text-gray-700">
-          <p><strong>🚗 Spostamento:</strong> Colazione con calma, check-out e partenza verso le <strong>10:00</strong> per Castiglione del Lago (solo 30 min da Montepulciano).</p>
-          <p><strong>🅿️ Parcheggi &amp; Navetta:</strong> Ampi <strong>parcheggi gratuiti</strong> vicini al borgo e <strong>navetta gratuita</strong> attiva nei festivi.</p>
+
+        <div id="acc-logistica-mar8" class="accordion-body px-5 py-4 space-y-2 border-t border-emerald-100 text-sm sm:text-base text-gray-800">
+          <p><strong>🚗 Partenza:</strong> Colazione con calma, check-out e partenza verso le <strong>10:00</strong> per Castiglione del Lago (solo 30 min da Montepulciano).</p>
+          <p><strong>🅿️ Parcheggi &amp; Navetta:</strong> ampi <strong>parcheggi gratuiti</strong> vicini al borgo e <strong>navetta gratuita</strong> attiva nei festivi.</p>
         </div>
       </div>
 
-      <!-- Checklist Stops Martedì 8 -->
-      <div class="space-y-3.5">
-        <!-- Stop 1: Castiglione del Lago -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="mar8-castiglione">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('mar8-castiglione', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-sky-100 text-sky-900 text-xs font-bold px-2.5 py-0.5 rounded-full">🌊 Mattina &amp; Pranzo</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Castiglione del Lago – Luci sul Trasimeno</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Passeggiata vista lago tra le casette natalizie di <em>Luci sul Trasimeno</em> (<strong>ingresso libero al borgo e ai mercatini</strong>) e pranzo informale/street food sul posto.</p>
-              <div class="mt-3">
-                <a href="https://www.google.com/maps/search/?api=1&query=Castiglione+del+Lago" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition">
-                  📍 Apri Castiglione del Lago su Maps
-                </a>
-              </div>
-            </div>
-          </label>
+      <!-- TAPPA: CASTIGLIONE DEL LAGO -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35 space-y-3">
+        <div>
+          <span class="inline-block bg-sky-100 text-sky-900 text-xs font-bold px-3 py-1 rounded-full mb-2">🌊 Tappa lungo la strada</span>
+          <h3 class="font-serif text-xl font-bold text-pine">Castiglione del Lago – Luci sul Trasimeno</h3>
+          <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+            Passeggiata vista lago tra le casette natalizie di <em>Luci sul Trasimeno</em> (<strong>ingresso libero al borgo e ai mercatini</strong>) e pranzo informale / street food sul posto.
+          </p>
         </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=Castiglione+del+Lago" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundy-dark active:scale-95 text-white font-bold px-5 py-3 rounded-xl text-sm sm:text-base shadow-sm transition">
+          <span>📍</span> Apri Castiglione del Lago su Maps
+        </a>
+      </div>
 
-        <!-- Stop 2: Rientro -->
-        <div class="stop-card bg-white rounded-2xl p-4 sm:p-5 shadow-sm card-shadow border border-gold/30 transition" data-stop-id="mar8-rientro">
-          <label class="flex items-start gap-3.5 cursor-pointer">
-            <input type="checkbox" class="stop-checkbox mt-1 w-5 h-5 accent-pine rounded cursor-pointer shrink-0" onchange="toggleStop('mar8-rientro', this.checked)" />
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">🏠 16:00 / 16:30</span>
-                <h4 class="stop-title font-bold text-pine text-base sm:text-lg">Rientro a casa</h4>
-              </div>
-              <p class="text-sm sm:text-base text-gray-700">Partenza da Castiglione del Lago intorno alle <strong>16:00 / 16:30</strong> per tornare comodamente a Catignano.</p>
-            </div>
-          </label>
-        </div>
+      <!-- RIENTRO A CASA -->
+      <div class="avoid-break bg-white rounded-2xl p-5 shadow-sm border border-gold/35">
+        <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-3 py-1 rounded-full mb-2">🏠 Pomeriggio • 16:00 / 16:30</span>
+        <h3 class="font-serif text-xl font-bold text-pine">Rientro a casa</h3>
+        <p class="text-sm sm:text-base text-gray-700 mt-1.5 leading-relaxed">
+          Partenza da Castiglione del Lago intorno alle <strong>16:00 / 16:30</strong> per tornare comodamente a Catignano.
+        </p>
       </div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- TAB 6: RISTORANTI & STREET FOOD (CON FILTRI PER CITTÀ)    -->
-    <!-- ========================================================= -->
+    <!-- =====================================================================
+         SCHEDA 6: RISTORANTI & STREET FOOD (FILTRABILI PER LOCALITÀ)
+         ===================================================================== -->
     <section id="tab-ristoranti" class="tab-panel hidden space-y-5">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm card-shadow border border-gold/30">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-gold/35">
         <h2 class="font-serif text-2xl sm:text-3xl font-bold text-pine flex items-center gap-2">
-          <span>🍽️</span> Tutti i Locali Consigliati
+          <span>🍽️</span> Ristoranti &amp; Street Food
         </h2>
-        <p class="text-sm text-gray-600 mt-1">Filtra per zona per avere subito a portata di mano orari, specialità e link Google Maps.</p>
+        <p class="text-sm sm:text-base text-gray-600 mt-1">
+          Tutte le opzioni culinarie del viaggio a portata di mano. Scegli la località per filtrare i locali:
+        </p>
 
-        <!-- Filter Pills -->
-        <div class="flex flex-wrap items-center gap-2 mt-4">
-          <button type="button" data-filter="all" onclick="filterRestaurants('all')" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition">
-            Tutti (8)
+        <!-- Pulsanti filtro per città -->
+        <div class="flex flex-wrap items-center gap-2 mt-4 no-print">
+          <button type="button" data-filter="all" onclick="filterRestaurants('all')" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition">
+            Tutti (9)
           </button>
-          <button type="button" data-filter="Montepulciano" onclick="filterRestaurants('Montepulciano')" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition">
-            🎄 Montepulciano (4)
+          <button type="button" data-filter="Montepulciano" onclick="filterRestaurants('Montepulciano')" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition">
+            🎄 Montepulciano (5)
           </button>
-          <button type="button" data-filter="Arezzo" onclick="filterRestaurants('Arezzo')" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition">
+          <button type="button" data-filter="Arezzo" onclick="filterRestaurants('Arezzo')" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition">
             🍫 Arezzo (3)
           </button>
-          <button type="button" data-filter="Val d'Orcia" onclick="filterRestaurants('Val d\'Orcia')" class="filter-btn px-4 py-2 rounded-full text-sm font-semibold transition">
+          <button type="button" data-filter="Val d'Orcia" onclick="filterRestaurants('Val d\'Orcia')" class="filter-btn px-4 py-2 rounded-full text-sm font-bold transition">
             🧀 Val d'Orcia (1)
           </button>
         </div>
       </div>
 
-      <!-- Restaurant Cards Grid -->
+      <!-- Griglia Card Ristoranti -->
       <div id="restaurants-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Montepulciano -->
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Montepulciano">
-          <div>
-            <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Montepulciano • Sab 5 / Lun 7</span>
+
+        <!-- 1. Area Food Fortezza (Montepulciano) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Montepulciano">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Montepulciano</span>
+              <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Street Food</span>
+              <span class="bg-emerald-100 text-emerald-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Coperta e Riscaldata</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-pine">Area Food Fortezza Medicea</h3>
+            <p class="text-sm text-gray-700 leading-relaxed">Nel giardino accanto alla Fortezza (accesso gratuito): panini caldi, dolci e street food toscano. Perfetta per il pranzo di Sabato 5.</p>
+          </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Fortezza+Medicea+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-pine hover:bg-pine-light text-white font-bold px-4 py-3 rounded-xl text-sm transition">
+            📍 Apri su Google Maps
+          </a>
+        </article>
+
+        <!-- 2. La Bottega del Vino Food&Drinks (Montepulciano) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Montepulciano">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Montepulciano</span>
+              <span class="bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Taglieri &amp; Panini</span>
+              <span class="bg-red-100 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Prenotazione consigliata</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">La Bottega del Vino Food&amp;Drinks</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Taglieri ricchi e panini gourmet.</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Taglieri ricchi e panini gourmet in centro storico. Valida per le cene di Sabato 5 e Lunedì 7.</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=La+Bottega+del+Vino+Food+Drinks+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=La+Bottega+del+Vino+Food+Drinks+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Montepulciano">
-          <div>
-            <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Montepulciano • Sab 5 / Lun 7</span>
+        <!-- 3. Baccano Hostarìa (Montepulciano) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Montepulciano">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Montepulciano</span>
+              <span class="bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Trattoria</span>
+              <span class="bg-emerald-100 text-emerald-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Orario continuato</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Baccano Hostarìa</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Aperto tutti i giorni con orario continuato (11:00–23:00), ottimo per pici e taglieri.</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Aperto tutti i giorni con orario continuato (11:00–23:00), ottimo per pici e taglieri.</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Baccano+Hostaria+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Baccano+Hostaria+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Montepulciano">
-          <div>
-            <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Montepulciano • Sab 5 / Lun 7</span>
+        <!-- 4. Antica Trattoria Il Marzocco (Montepulciano) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Montepulciano">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Montepulciano</span>
+              <span class="bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Trattoria</span>
+              <span class="bg-red-100 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Prenotazione consigliata</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Antica Trattoria Il Marzocco</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Trattoria storica familiare vicino alla Città Sotterranea, prezzi onesti.</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Trattoria storica familiare vicino alla Città Sotterranea, prezzi onesti.</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Antica+Trattoria+Il+Marzocco+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Antica+Trattoria+Il+Marzocco+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Montepulciano">
-          <div>
-            <span class="inline-block bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Montepulciano • Sab 5 / Lun 7</span>
+        <!-- 5. Trattoria di Cagnano (Montepulciano) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Montepulciano">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-pine/10 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Montepulciano</span>
+              <span class="bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Trattoria &amp; Pizza</span>
+              <span class="bg-red-100 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Prenotazione consigliata</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Trattoria di Cagnano</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Rustica ed economica, oltre ai primi toscani fa anche la pizza.</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Rustica ed economica, oltre ai primi toscani fa anche la pizza.</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Trattoria+di+Cagnano+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Trattoria+di+Cagnano+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <!-- Arezzo -->
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Arezzo">
-          <div>
-            <span class="inline-block bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Arezzo • Dom 6 • Street Food</span>
+        <!-- 6. Berni's Schiacciate Toscane (Arezzo) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Arezzo">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Arezzo • Dom 6</span>
+              <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Street Food</span>
+              <span class="bg-emerald-100 text-emerald-900 text-xs font-bold px-2.5 py-0.5 rounded-full">10–15€ a testa</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Berni's Schiacciate Toscane</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Schiacciate calde farcite al momento con salumi e formaggi (10–15€ a testa). Aperto 12:00–15:00 e 18:30–21:30.</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Schiacciate calde farcite al momento con salumi e formaggi. Aperto 12:00–15:00 e 18:30–21:30.</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Bernis+Schiacciate+Toscane+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Bernis+Schiacciate+Toscane+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Arezzo">
-          <div>
-            <span class="inline-block bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Arezzo • Dom 6 • Alternativa Pranzo</span>
+        <!-- 7. Lo Spaccio Focacce Panini (Arezzo) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Arezzo">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Arezzo • Dom 6</span>
+              <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Street Food</span>
+              <span class="bg-sky-100 text-sky-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Alternativa Pranzo</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Lo Spaccio Focacce Panini</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Focacce e panini abbondanti in centro (11:30–15:00).</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Focacce e panini abbondanti in centro (aperto 11:30–15:00).</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Lo+Spaccio+Focacce+Panini+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Lo+Spaccio+Focacce+Panini+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Arezzo">
-          <div>
-            <span class="inline-block bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Arezzo • Dom 6 • Cena seduti</span>
+        <!-- 8. Antica Osteria l'Agania (Arezzo) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Arezzo">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-burgundy/10 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Arezzo • Dom 6</span>
+              <span class="bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full">Trattoria</span>
+              <span class="bg-red-100 text-burgundy text-xs font-bold px-2.5 py-0.5 rounded-full">Prenotazione consigliata</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Antica Osteria l'Agania</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Istituzione aretina per ribollita, pappa al pomodoro e pici. <em class="text-burgundy font-medium">Sarebbe da prenotare!</em></p>
+            <p class="text-sm text-gray-700 leading-relaxed">Istituzione aretina per ribollita, pappa al pomodoro e pici (se restate a cena ad Arezzo). <em>Sarebbe da prenotare!</em></p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Antica+Osteria+l+Agania+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Antica+Osteria+l+Agania+Arezzo" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-burgundy hover:bg-burgundy-dark text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
 
-        <!-- Val d'Orcia -->
-        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm card-shadow border border-gold/30 flex flex-col justify-between gap-4" data-city="Val d'Orcia">
-          <div>
-            <span class="inline-block bg-gold/30 text-pine text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">Val d'Orcia • Lun 7 • Pranzo</span>
+        <!-- 9. Caseificio Cugusi (Val d'Orcia) -->
+        <article class="restaurant-card bg-white rounded-2xl p-5 shadow-sm border border-gold/35 flex flex-col justify-between gap-4" data-city="Val d'Orcia">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              <span class="bg-emerald-100 text-emerald-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Val d'Orcia • Lun 7</span>
+              <span class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-0.5 rounded-full">Street Food / Taglieri</span>
+            </div>
             <h3 class="font-serif text-lg font-bold text-pine">Caseificio Cugusi</h3>
-            <p class="text-sm text-gray-700 mt-1.5">Sulla strada tra Montepulciano e Pienza. Pranzo informale e panoramico con taglieri di pecorino, salumi e pane fresco. (Occhio alla pausa 13:00–15:00 del lunedì).</p>
+            <p class="text-sm text-gray-700 leading-relaxed">Sulla strada tra Montepulciano e Pienza. Pranzo informale e panoramico con taglieri di pecorino, salumi e pane fresco (occhio alla pausa 13:00–15:00 del lunedì).</p>
           </div>
-          <a href="https://www.google.com/maps/search/?api=1&query=Caseificio+Cugusi+Silvana+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-pine hover:bg-pine-light text-white font-semibold px-4 py-2.5 rounded-xl text-sm transition">
+          <a href="https://www.google.com/maps/search/?api=1&query=Caseificio+Cugusi+Silvana+Montepulciano" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-pine hover:bg-pine-light text-white font-bold px-4 py-3 rounded-xl text-sm transition">
             📍 Apri su Google Maps
           </a>
         </article>
@@ -1375,86 +1510,92 @@
 
   <!-- FOOTER -->
   <footer class="max-w-4xl mx-auto px-4 mt-12 text-center text-xs sm:text-sm text-gray-500">
-    <p>🎄 Buon viaggio di Ponte dell'Immacolata! • Montepulciano, Arezzo &amp; Val d'Orcia ✨</p>
+    <p>🎄 Buon viaggio di Ponte dell'Immacolata! • Montepulciano, Arezzo, Val d'Orcia &amp; Lago Trasimeno ✨</p>
   </footer>
 
-  <!-- INTERACTIVE JAVASCRIPT -->
+  <!-- =======================================================================
+       LOGICA JAVASCRIPT (TABS, ACCORDION, FILTRI, CHECKLIST, NEVE, PDF)
+       ======================================================================= -->
   <script>
     // =========================================================================
-    // 1. TAB NAVIGATION
+    // 1. GESTIONE SCHEDE (TABS)
     // =========================================================================
-    let currentTab = 'info';
-
     function switchTab(tabId) {
-      currentTab = tabId;
+      try {
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.add('hidden');
+        });
 
-      // Hide all panels, show target panel
-      document.querySelectorAll('.tab-panel').forEach((panel) => {
-        panel.classList.add('hidden');
-      });
-      const activePanel = document.getElementById('tab-' + tabId);
-      if (activePanel) {
-        activePanel.classList.remove('hidden');
-      }
-
-      // Style active tab button
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        const isTarget = btn.getAttribute('data-tab') === tabId;
-        if (isTarget) {
-          btn.classList.add('bg-pine', 'text-white', 'shadow-sm');
-          btn.classList.remove('bg-white', 'text-pine', 'border', 'border-gold/40', 'hover:bg-gold/15');
-          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-        } else {
-          btn.classList.remove('bg-pine', 'text-white', 'shadow-sm');
-          btn.classList.add('bg-white', 'text-pine', 'border', 'border-gold/40', 'hover:bg-gold/15');
+        const targetPanel = document.getElementById('tab-' + tabId);
+        if (targetPanel) {
+          targetPanel.classList.remove('hidden');
         }
-      });
 
-      // Scroll cleanly near top of content when switching tabs
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-tab') === tabId;
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+
+          if (isActive) {
+            btn.classList.add('bg-pine', 'text-white', 'shadow-sm');
+            btn.classList.remove('bg-white', 'text-pine', 'border', 'border-gold/40', 'hover:bg-gold/15');
+            btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          } else {
+            btn.classList.remove('bg-pine', 'text-white', 'shadow-sm');
+            btn.classList.add('bg-white', 'text-pine', 'border', 'border-gold/40', 'hover:bg-gold/15');
+          }
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('Errore nel cambio scheda:', err);
+      }
     }
 
-    // Quick jump from Lunedì 7 dinner to Montepulciano restaurants
-    function openMontepulcianoRestaurants() {
+    // Scorciatoia per aprire la scheda Ristoranti già filtrata per città
+    function openCityRestaurants(cityName) {
       switchTab('ristoranti');
-      filterRestaurants('Montepulciano');
+      filterRestaurants(cityName);
     }
 
     // =========================================================================
-    // 2. RESTAURANT CITY FILTERS
+    // 2. FILTRI RISTORANTI PER LOCALITÀ
     // =========================================================================
     function filterRestaurants(city) {
-      document.querySelectorAll('.filter-btn').forEach((btn) => {
-        const isSelected = btn.getAttribute('data-filter') === city;
-        if (isSelected) {
-          btn.classList.add('bg-burgundy', 'text-white', 'shadow-sm');
-          btn.classList.remove('bg-cream', 'text-pine', 'border', 'border-gold/40', 'hover:bg-gold/20');
-        } else {
-          btn.classList.remove('bg-burgundy', 'text-white', 'shadow-sm');
-          btn.classList.add('bg-cream', 'text-pine', 'border', 'border-gold/40', 'hover:bg-gold/20');
-        }
-      });
+      try {
+        document.querySelectorAll('.filter-btn').forEach((btn) => {
+          const isSelected = btn.getAttribute('data-filter') === city;
+          if (isSelected) {
+            btn.classList.add('bg-burgundy', 'text-white', 'shadow-sm');
+            btn.classList.remove('bg-cream', 'text-pine', 'border', 'border-gold/45', 'hover:bg-gold/20');
+          } else {
+            btn.classList.remove('bg-burgundy', 'text-white', 'shadow-sm');
+            btn.classList.add('bg-cream', 'text-pine', 'border', 'border-gold/45', 'hover:bg-gold/20');
+          }
+        });
 
-      document.querySelectorAll('.restaurant-card').forEach((card) => {
-        const cardCity = card.getAttribute('data-city');
-        if (city === 'all' || cardCity === city) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
+        document.querySelectorAll('.restaurant-card').forEach((card) => {
+          const cardCity = card.getAttribute('data-city');
+          if (city === 'all' || cardCity === city) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      } catch (err) {
+        console.error('Errore nel filtro ristoranti:', err);
+      }
     }
 
     // =========================================================================
-    // 3. ACCORDION TOGGLES
+    // 3. BOX ESPANDIBILI (ACCORDION)
     // =========================================================================
-    function toggleAccordion(id) {
-      const body = document.getElementById(id);
-      const icon = document.getElementById('icon-' + id);
+    function toggleAccordion(accordionId) {
+      const body = document.getElementById(accordionId);
+      const icon = document.getElementById('icon-' + accordionId);
       if (!body) return;
 
-      const isHidden = body.classList.contains('hidden');
-      if (isHidden) {
+      const isCurrentlyHidden = body.classList.contains('hidden');
+      if (isCurrentlyHidden) {
         body.classList.remove('hidden');
         if (icon) icon.style.transform = 'rotate(0deg)';
       } else {
@@ -1464,150 +1605,162 @@
     }
 
     // =========================================================================
-    // 4. INTERACTIVE CHECKLIST + LOCALSTORAGE PROGRESS
+    // 4. CHECKLIST INTERATTIVA CON LOCALSTORAGE (SCHEDA INFO & HOTEL)
     // =========================================================================
-    const STORAGE_KEY = 'immacolata_2026_checklist_v1';
+    const CHECKLIST_STORAGE_KEY = 'immacolata_2026_parents_checklist_v2';
 
-    function loadProgress() {
-      let saved = {};
+    function loadChecklist() {
+      let savedState = {};
       try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        savedState = JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || '{}');
       } catch (e) {
-        saved = {};
+        savedState = {};
       }
 
-      document.querySelectorAll('.stop-card').forEach((card) => {
-        const id = card.getAttribute('data-stop-id');
-        const checkbox = card.querySelector('.stop-checkbox');
-        const isChecked = Boolean(saved[id]);
+      document.querySelectorAll('.checklist-item').forEach((item) => {
+        const id = item.getAttribute('data-check-id');
+        const checkbox = item.querySelector('.check-input');
+        const isChecked = Boolean(savedState[id]);
         if (checkbox) checkbox.checked = isChecked;
-        card.classList.toggle('completed', isChecked);
+        item.classList.toggle('completed', isChecked);
       });
 
-      updateProgressBar();
+      updateChecklistProgress();
     }
 
-    function toggleStop(stopId, isChecked) {
-      let saved = {};
+    function toggleChecklistItem(itemId, isChecked) {
+      let savedState = {};
       try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        savedState = JSON.parse(localStorage.getItem(CHECKLIST_STORAGE_KEY) || '{}');
       } catch (e) {
-        saved = {};
+        savedState = {};
       }
 
-      saved[stopId] = isChecked;
+      savedState[itemId] = isChecked;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(savedState));
       } catch (e) {
-        // Ignore storage quota errors in restricted frames
+        // Ignora eventuali restrizioni di storage in modalità privata
       }
 
-      const card = document.querySelector(`.stop-card[data-stop-id="${stopId}"]`);
-      if (card) {
-        card.classList.toggle('completed', isChecked);
+      const itemEl = document.querySelector(`.checklist-item[data-check-id="${itemId}"]`);
+      if (itemEl) {
+        itemEl.classList.toggle('completed', isChecked);
       }
 
-      updateProgressBar();
+      updateChecklistProgress();
     }
 
-    function updateProgressBar() {
-      const allCards = document.querySelectorAll('.stop-card');
-      const total = allCards.length;
+    function updateChecklistProgress() {
+      const items = document.querySelectorAll('.checklist-item');
+      const total = items.length;
       let done = 0;
-      allCards.forEach((card) => {
-        const cb = card.querySelector('.stop-checkbox');
+
+      items.forEach((item) => {
+        const cb = item.querySelector('.check-input');
         if (cb && cb.checked) done++;
       });
 
       const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-      const textEl = document.getElementById('progress-text');
-      const barEl = document.getElementById('progress-bar');
+      const counterEl = document.getElementById('checklist-counter');
+      const barEl = document.getElementById('checklist-progress-bar');
 
-      if (textEl) textEl.textContent = `Tappe completate: ${done} / ${total}`;
+      if (counterEl) counterEl.textContent = `${done} / ${total} completati`;
       if (barEl) barEl.style.width = `${pct}%`;
     }
 
     function showResetConfirm() {
-      document.getElementById('reset-trigger-btn').classList.add('hidden');
+      const trigger = document.getElementById('reset-trigger-btn');
       const box = document.getElementById('reset-confirm-box');
-      box.classList.remove('hidden');
-      box.classList.add('flex');
+      if (trigger) trigger.classList.add('hidden');
+      if (box) {
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+      }
     }
 
     function hideResetConfirm() {
-      document.getElementById('reset-trigger-btn').classList.remove('hidden');
+      const trigger = document.getElementById('reset-trigger-btn');
       const box = document.getElementById('reset-confirm-box');
-      box.classList.add('hidden');
-      box.classList.remove('flex');
+      if (trigger) trigger.classList.remove('hidden');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
     }
 
-    function confirmResetProgress() {
+    function confirmResetChecklist() {
       try {
-        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(CHECKLIST_STORAGE_KEY);
       } catch (e) {}
-      loadProgress();
+      loadChecklist();
       hideResetConfirm();
     }
 
     // =========================================================================
-    // 5. PRINT / PDF EXPORT
+    // 5. STAMPA / PDF (ESPANDE TUTTE LE GIORNATE VIA CSS @media print)
     // =========================================================================
-    function printGuide() {
+    function printFullGuide() {
+      // Assicura che tutti i filtri ristoranti siano visibili nella stampa
+      filterRestaurants('all');
       window.print();
     }
 
     // =========================================================================
-    // 6. GENTLE SNOWFALL ANIMATION (CANVAS)
+    // 6. EFFETTO NEVE ANIMATA DELICATA (CANVAS RESPONSIVE)
     // =========================================================================
     let snowEnabled = true;
-    let snowAnimId = null;
-    const canvas = document.getElementById('snow-canvas');
-    const ctx = canvas.getContext('2d');
-    let flakes = [];
+    let snowFrameId = null;
+    const snowCanvas = document.getElementById('snow-canvas');
+    const snowCtx = snowCanvas ? snowCanvas.getContext('2d') : null;
+    let snowflakes = [];
 
-    function resizeSnow() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    function resizeSnowCanvas() {
+      if (!snowCanvas) return;
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
     }
 
-    function initFlakes() {
-      flakes = [];
-      const count = window.innerWidth < 640 ? 28 : 48;
+    function createSnowflakes() {
+      if (!snowCanvas) return;
+      snowflakes = [];
+      const count = window.innerWidth < 640 ? 24 : 42;
       for (let i = 0; i < count; i++) {
-        flakes.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          r: Math.random() * 2.5 + 1.2,
-          speedY: Math.random() * 0.7 + 0.35,
-          drift: Math.random() * 0.6 - 0.3,
-          opacity: Math.random() * 0.55 + 0.25,
+        snowflakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          radius: Math.random() * 2.2 + 1.1,
+          speedY: Math.random() * 0.65 + 0.3,
+          driftX: Math.random() * 0.5 - 0.25,
+          opacity: Math.random() * 0.5 + 0.22,
         });
       }
     }
 
-    function drawSnow() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function renderSnow() {
+      if (!snowCtx || !snowCanvas) return;
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
       if (!snowEnabled) return;
 
-      for (let i = 0; i < flakes.length; i++) {
-        const f = flakes[i];
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
-        ctx.fill();
+      for (let i = 0; i < snowflakes.length; i++) {
+        const f = snowflakes[i];
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fill();
 
         f.y += f.speedY;
-        f.x += f.drift + Math.sin(f.y * 0.01) * 0.25;
+        f.x += f.driftX + Math.sin(f.y * 0.01) * 0.22;
 
-        if (f.y > canvas.height + 5) {
-          f.y = -5;
-          f.x = Math.random() * canvas.width;
+        if (f.y > snowCanvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * snowCanvas.width;
         }
-        if (f.x > canvas.width + 5) f.x = -5;
-        if (f.x < -5) f.x = canvas.width + 5;
+        if (f.x > snowCanvas.width + 6) f.x = -6;
+        if (f.x < -6) f.x = snowCanvas.width + 6;
       }
 
-      snowAnimId = requestAnimationFrame(drawSnow);
+      snowFrameId = requestAnimationFrame(renderSnow);
     }
 
     function toggleSnow() {
@@ -1616,34 +1769,34 @@
       const icon = document.getElementById('snow-icon');
 
       if (snowEnabled) {
-        canvas.style.opacity = '1';
+        if (snowCanvas) snowCanvas.style.opacity = '1';
         if (label) label.textContent = 'Neve: ON';
         if (icon) icon.textContent = '❄️';
-        drawSnow();
+        renderSnow();
       } else {
-        canvas.style.opacity = '0';
-        if (snowAnimId) cancelAnimationFrame(snowAnimId);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (snowCanvas) snowCanvas.style.opacity = '0';
+        if (snowFrameId) cancelAnimationFrame(snowFrameId);
+        if (snowCtx && snowCanvas) snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
         if (label) label.textContent = 'Neve: OFF';
         if (icon) icon.textContent = '☀️';
       }
     }
 
     // =========================================================================
-    // 7. INITIALIZATION
+    // 7. INIZIALIZZAZIONE AL CARICAMENTO DELLA PAGINA
     // =========================================================================
     window.addEventListener('resize', () => {
-      resizeSnow();
-      initFlakes();
+      resizeSnowCanvas();
+      createSnowflakes();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       switchTab('info');
       filterRestaurants('all');
-      loadProgress();
-      resizeSnow();
-      initFlakes();
-      drawSnow();
+      loadChecklist();
+      resizeSnowCanvas();
+      createSnowflakes();
+      renderSnow();
     });
   </script>
 </body>
